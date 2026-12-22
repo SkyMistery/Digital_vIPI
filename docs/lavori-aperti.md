@@ -43,6 +43,19 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
+### 🔨 A173 — 1.79.0 in preparazione: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
+
+MINOR **senza migrazioni**, sopra la **1.78.0** (`59e7243`) che gira. Il committente: «vai».
+- **S139** (`fix/sid-vista-rapida` @ `274e1eb7`, CI run 51127760528): nella vista rapida (vista live e pannello della
+  ricerca) la tabella SID ha le tendine per FIX, Transition, Type, Cat. e WTC e l'ordine dalle intestazioni, coi
+  componenti del documento (`TendineProcedure`, `TestataProcedura`). Solo `Vipi.Ui`.
+- **S140** (`fix/ripiego-altro-acc` @ `c059f066`, CI run 51130518689): in Diagnostica un settore di un altro ACC che copre
+  il punto non è più un «ripiego mancante» (committente: chiuso Brindisi il traffico «va su UNICOM»). Dentro lo stesso
+  ACC l'avviso resta. Codice comune: `Vipi.Application` (`ConsistencyReportService`).
+- Conflitto solo in `docs/filoni/sito.md` (tenute le due voci).
+- La terza riga grave, LIPP `LIPP_CE1_CTR` → `LIPP_SW1_CTR`, era un dato: l'elenco delle configurazioni di LIPP è completo,
+  acceso in Struttura il 22 dicembre su richiesta del committente.
+
 ### ✅ A172 — 1.78.0 ONLINE: via le colonne delle note (S135), le statistiche ATC filtrate (S136), la tabella SID/STAR (S137, S138), migrazione DISTRUTTIVA (22 dicembre 2026)
 
 ✅ Online dal 22 dicembre 2026: il committente dice «online 1.78». Da fuori, da anonimo (17:32Z): `/` 302, Ricerca,

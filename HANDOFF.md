@@ -4,6 +4,11 @@
 > Master sul clone (`main`), Sito in `vipi-sito` su `sito/lavori`, Lab in `vipi-lab` su `lab/f3`; la storia di ogni
 > filone sta in `docs/filoni/<filone>.md`, e questo file lo scrive solo il Master. Conteggi: `tests/conteggi/`.
 >
+> ## ▶ Il punto — 22 dicembre 2026, sera
+>
+> **🔨 1.79.0 in preparazione** (§A173, MINOR senza migrazioni): Sito S139, filtri e ordine delle SID nella vista rapida;
+> S140, via gli avvisi falsi «Trasferimento senza ripiego» fra ACC diversi. Online è la **1.78.0**.
+>
 > ## ▶ Il punto — 22 dicembre 2026
 >
 > **✅ Online: 1.78.0** (`Schema 0`: la migrazione distruttiva `TogliNoteDelloScalo` è passata; CSS `b99017c4`; **in
