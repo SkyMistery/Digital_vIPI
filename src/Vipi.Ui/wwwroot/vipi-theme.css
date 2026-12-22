@@ -760,6 +760,10 @@
 :where(.vipi-root) .sx-fold>.sx-fold-h::-webkit-details-marker{display:none}
 :where(.vipi-root) .sx-fold>.sx-fold-h>.sx-head{flex:1;min-width:0}
 :where(.vipi-root) .sx-fold>.sx-fold-h .cb-chev{flex:none;color:var(--brand-ink);font-size:15px;line-height:1;padding:4px;margin-left:-4px;transition:transform .18s;border-radius:6px}
+/* L'etichetta accanto al titolo va a capo (S143): `.sx-tag` è `nowrap`, e una frase lunga nell'h2 allargava la pagina
+   da telefono oltre lo schermo (521px su 375, avviso del consolidamento). */
+:where(.vipi-root) .sx-fold>.sx-fold-h :is(.sx-head,h2){min-width:0;max-width:100%}
+:where(.vipi-root) .sx-fold>.sx-fold-h .sx-tag{display:inline-block;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;line-height:1.35;margin:3px 0}
 :where(.vipi-root) .sx-fold>.sx-fold-h:hover .cb-chev{background:var(--tint-atmos)}
 :where(.vipi-root) .sx-fold[open]>.sx-fold-h .cb-chev{transform:rotate(90deg)}
 :where(.vipi-root) .sx-corpo{display:flex;flex-direction:column;gap:12px;padding-top:12px;flex:1 1 auto;min-width:0}

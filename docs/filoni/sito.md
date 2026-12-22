@@ -3176,6 +3176,14 @@
   - Provato su DB nuovo: chiudere, cambiare periodo, ricaricare, i tasti dentro le sezioni; scuro 1280 px, chiaro 375 px.
     In locale l'host risponde `blazor-enhanced-nav: Allow` (maiuscolo) dalla seconda richiesta e Blazor ricarica la pagina
     intera: per provare l'enhanced l'intestazione è stata corretta nella pagina. In produzione è `allow`. Non vista: la stampa.
+- 🟢 **S143** (22-dic, regressione della S142 trovata dal Master sul pacchetto 1.80.0). Ramo `fix/etichette-titolo`, da
+  `main` @ `c90ecbee`. Da telefono la pagina di divisione con «Tutto» scorreva di lato (543 px su 375).
+  - L'avviso «Il consolidamento è ancora in corso…» era passato dentro il titolo, e `.sx-tag` non va a capo: il titolo
+    allargava la pagina. Ora ogni etichetta accanto a un titolo richiudibile (avviso, filtro, mese in corso) va a capo.
+  - Era sfuggito perché la S142 è stata provata a 375 px solo sulla pagina personale: le pagine toccate si misurano tutte
+    (`scrollWidth`), coi dati che fanno comparire gli avvisi.
+  - Solo `vipi-theme.css` e un test (Ui +1, presidio sul foglio). Niente migrazione, `deploy/`, codice comune.
+  - Provato a 375 px con «Tutto», italiano e inglese, filtro `LIZZ_AEW_CTR · CTR`, dettaglio del turno: 375. E a 1280 px.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo
