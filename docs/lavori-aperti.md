@@ -43,6 +43,24 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
+### 🔀 A172 — In `main`: via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
+
+Fusi su richiesta del committente («Fondi S135 e S136»). Online resta la 1.77.0.
+- **S135** (`sito/lavori` @ `29a3f664`, CI run 51080400399, fusione `a837374e`): migrazione `TogliNoteDelloScalo`
+  (SQLite `20261222140102`, MySQL `20261222140128`), `DropColumn` di `AirportLvpMinima.Note` e
+  `AirportRunwayRules.Note`; via i due traslochi della 1.71.0 e il codice delle note. Le release di prima del 21 ottobre
+  mostrano ancora le loro. Carta `docs/feature/2026-10-21-via-le-note.md` §5.
+- **S136** (`fix/statistiche-filtri` @ `e77d5daf`, CI run 51098405565): nelle statistiche della divisione filtri per
+  tipo, postazione, aeroporto o ACC, ordine della classifica, il primo di ogni postazione, la classifica del mese; «Le
+  tue posizioni» nella pagina personale. Niente migrazione. Carta `2026-09-30-statistiche-nuova-grafica.md` §5.
+- Codice comune: `Vipi.Application`, `Vipi.Domain`. Conflitti solo in `docs/filoni/sito.md` (tenute le due voci) e nel
+  conteggio di Infrastructure (2254, misurato). Build Release 0 avvisi, 18 riepiloghi `Passed!`, conteggi identici
+  all'atteso (App 3485, Infra 2254, Ui 2156, E2E 510).
+- ⏸ **S96** tabellone resta fuori (`fix/tabellone`). `lab/f3` non toccato (non fuso per scelta del committente).
+
+🔴 **Prima del carico** (committente, in produzione): copia del database, e le due domande della carta §5 senza righe. La
+versione nuova non ha più il trasloco: una nota rimasta nelle colonne andrebbe persa.
+
 ### ✅ A171 — 1.77.0 ONLINE: i documenti con sezioni vuote in «Sezioni da scrivere» (S134) (4 novembre 2026)
 
 ✅ Online dal 4 novembre 2026: il committente dice «Online 1.77.0». Da fuori, da anonimo: `/` 302, Ricerca 401, API

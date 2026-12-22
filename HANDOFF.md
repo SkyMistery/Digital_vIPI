@@ -4,6 +4,13 @@
 > Master sul clone (`main`), Sito in `vipi-sito` su `sito/lavori`, Lab in `vipi-lab` su `lab/f3`; la storia di ogni
 > filone sta in `docs/filoni/<filone>.md`, e questo file lo scrive solo il Master. Conteggi: `tests/conteggi/`.
 >
+> ## ▶ Il punto — 22 dicembre 2026
+>
+> **🔀 In `main`, non ancora online** (§A172): Sito S135, via le colonne delle note di LVP e regole piste (🔴 migrazione
+> **distruttiva** `TogliNoteDelloScalo`), e S136, filtri, posizioni e classifica del mese nelle statistiche ATC. Online
+> resta la **1.77.0**. ▶ Il pacchetto si prepara a CI verde. 🔴 Prima del carico, in produzione: copia del database e
+> le due domande di `docs/feature/2026-10-21-via-le-note.md` §5, che non devono dare righe. ⚠️ Aperto: SDK 10.0.402.
+>
 > ## ▶ Il punto — 4 novembre 2026
 >
 > **✅ Online: 1.77.0** (health Healthy, CSS `bb96699c`; **in `main` non resta codice fuori pacchetto**) (§A171, timbro
