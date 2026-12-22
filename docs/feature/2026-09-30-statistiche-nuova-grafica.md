@@ -96,3 +96,8 @@ testata: si legge anche a classifica spenta, e perciò `StatsPlacement` non port
 **Il primo di ogni postazione** (stesso giorno, pagina della divisione): sotto ogni riga di «Per postazione», chi ci ha
 più ore e su quante persone. È classifica a tutti gli effetti, con VID e ore di un altro: sta solo dentro la pagina che
 la classifica la mostra già. Sempre per ore, perché le barre di quell'elenco dicono ore.
+
+**La classifica del mese** (stesso giorno, pagina della divisione): un mese di calendario in UTC, da quello in corso
+indietro fino all'inizio dell'archivio. Il confronto col mese prima è fra **posti** e non fra ore: a metà mese le ore
+sarebbero sempre in calo contro un mese intero. Se il mese prima è vuoto non si segna nessuno come nuovo. Il mese ha la sua
+scelta, separata dal periodo in alto; filtro e ordine sono quelli della pagina.

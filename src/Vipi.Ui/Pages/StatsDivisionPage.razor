@@ -350,6 +350,65 @@
             </div>
         </section>
 
+        @* La classifica del mese (committente, 22 dicembre 2026): mese di calendario UTC, scelto qui e non dal periodo in
+           alto; tipo, postazione e ordine sono invece quelli della pagina. L'àncora riporta qui chi cambia mese. *@
+        <section class="sx-card sx-block sx-mese" id="mese">
+            <div class="sx-head">
+                <h2 class="sx-h">
+                    @L["Stats_MonthRanking", NomeMese(_mese)]
+                    @if (!_filtro.IsEmpty) { <text>@(" ")<span class="sx-tag">@NomeDelFiltro</span></text> }
+                    @if (_meseCorrente) { <text>@(" ")<span class="sx-tag gold">@L["Stats_MonthOpen"]</span></text> }
+                </h2>
+                <nav class="sx-mesi" aria-label="@L["Stats_MonthNav"]">
+                    @if (_mesePrimaEsiste)
+                    {
+                        <a class="btn ghost" href="@IndirizzoMese(_mese.AddMonths(-1))">‹ @NomeMese(_mese.AddMonths(-1))</a>
+                    }
+                    @if (!_meseCorrente)
+                    {
+                        <a class="btn ghost" href="@IndirizzoMese(_mese.AddMonths(1))">@NomeMese(_mese.AddMonths(1)) ›</a>
+                    }
+                </nav>
+            </div>
+            @if (_delMese.Count == 0)
+            {
+                <p class="muted">@L["Stats_MonthEmpty"]</p>
+            }
+            else
+            {
+                <table class="res-table tbl-cards">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>@L["Stats_MonthChange"]</th><th>@L["Stats_Controller"]</th><th>@L["Stats_Hours"]</th>
+                            <th>@L["Stats_Shifts"]</th><th>@L["Stats_Movements"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in _delMese.Where(r => _tuttoIlMese || r.Position <= 10 || r.Ranking.UserId == _io))
+                        {
+                            <tr class="@(r.Ranking.UserId == _io ? "rank-me" : "")">
+                                <td data-l="#">@(!_tuttoIlMese && r.Position > 10 ? "…" : "")@r.Position</td>
+                                <td data-l="@L["Stats_MonthChange"]">@Spostamento(r)</td>
+                                <td data-l="@L["Stats_Controller"]">@Controllore(r.Ranking.UserId)</td>
+                                <td data-l="@L["Stats_Hours"]">@StatsView.Ore(r.Ranking.Seconds)</td>
+                                <td data-l="@L["Stats_Shifts"]">@r.Ranking.Shifts</td>
+                                <td data-l="@L["Stats_Movements"]">@r.Ranking.Movements</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="sx-foot">
+                    @if (_delMese.Count > 10)
+                    {
+                        <button type="button" class="btn ghost" @onclick="() => _tuttoIlMese = !_tuttoIlMese">
+                            @L["Stats_ShowFirst", _tuttoIlMese ? 10 : _delMese.Count]
+                        </button>
+                    }
+                    <p class="muted">@L["Stats_MonthHint"]</p>
+                </div>
+            }
+        </section>
+
         <section class="sx-card sx-block">
             <h2 class="sx-h">@L["Stats_ByPosition"]</h2>
             <ul class="sx-list sx-cols">
@@ -435,6 +494,13 @@
 
     /// <summary>Ordine della classifica (<c>?o=shifts</c>, <c>?o=movements</c>); vuoto = per ore.</summary>
     [SupplyParameterFromQuery(Name = "o")] public string? O { get; set; }
+
+    /// <summary>Mese della classifica del mese (<c>?m=2026-11</c>); vuoto = quello in corso.</summary>
+    [SupplyParameterFromQuery(Name = "m")] public string? M { get; set; }
+
+    private DateTimeOffset _mese;
+    private bool _meseCorrente = true, _mesePrimaEsiste, _primaVuoto, _tuttoIlMese;
+    private IReadOnlyList<MonthRankingRow> _delMese = Array.Empty<MonthRankingRow>();
 
     private StatsFilter _filtro = new(null, null);
     private StatsSort _ordine;
@@ -532,7 +598,7 @@
     /// </summary>
     protected override async Task OnParametersSetAsync()
     {
-        var chiave = $"{P}|{G}|{T}|{C}|{O}";
+        var chiave = $"{P}|{G}|{T}|{C}|{O}|{M}";
         if (_caricato == chiave) return;
 
         _caricato = chiave;
@@ -584,6 +650,9 @@
         _filtro = StatsFilter.Parse(T, C);
         _ordine = Enum.TryParse<StatsSort>(O, ignoreCase: true, out var ordine) && Enum.IsDefined(ordine) ? ordine : StatsSort.Hours;
         _dove = _filtro.Where ?? "";
+        var a = DateTimeOffset.UtcNow;
+        _mese = MonthRanking.Parse(M, a);
+        _meseCorrente = _mese == MonthRanking.FirstDay(a);
         _periodi = StatsView.Periods
             .Select(p => new StatsChipBar.Voce(
                 L[p.LabelKey], Indirizzo(p.Key, gruppo, _filtro, _ordine), p.Key == periodo.Key))
@@ -595,7 +664,6 @@
             .Select(x => new StatsChipBar.Voce(L[x.Item2], Indirizzo(periodo.Key, gruppo, _filtro, x.Item1), _ordine == x.Item1))
             .ToList();
 
-        var a = DateTimeOffset.UtcNow;
         var da = a.AddDays(-periodo.Days);
 
         _totali = await Stats.TotalsAsync(null, da, a, _filtro);
@@ -642,12 +710,20 @@
 
         // I nomi per i suggerimenti: solo di chi è in classifica, e solo di chi il roster conosce.
         _noti = await Roster.GetDisplayNamesAsync(_classifica.Select(c => c.UserId).ToList());
+        // Il mese si legge intero e poi si taglia: il posto del mese prima di chi è primo adesso può essere il 40°.
+        var mesePrima = _mese.AddMonths(-1);
+        var classificaPrima = await Stats.TopControllersAsync(mesePrima, MonthRanking.LastInstant(mesePrima), int.MaxValue, _filtro, _ordine);
+        var classificaMese = await Stats.TopControllersAsync(_mese, MonthRanking.LastInstant(_mese), int.MaxValue, _filtro, _ordine);
+        _delMese = MonthRanking.Build(classificaMese, classificaPrima).Where(r => r.Position <= 50 || r.Ranking.UserId == _io).ToList();
+        _primaVuoto = classificaPrima.Count == 0;
+        _mesePrimaEsiste = await Stats.ArchiveStartAsync(null) is { } inizio && inizio < _mese;
+
         // Solo delle postazioni in elenco: di quelle tagliate i nomi non servono a nessuno.
         var inElenco = _perPostazione.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _primi = (await Stats.LeadersAsync(da, a)).Where(p => inElenco.Contains(p.Position))
             .ToDictionary(p => p.Position, StringComparer.OrdinalIgnoreCase);
         _nomi = await Accessi.NomiBreviAsync(
-            _classifica.Select(c => c.UserId).Concat(_primi.Values.Select(p => p.UserId)).Distinct().ToList());
+            _classifica.Select(c => c.UserId).Concat(_primi.Values.Select(p => p.UserId)).Concat(_delMese.Select(r => r.Ranking.UserId)).Distinct().ToList());
 
         _maxClassifica = _classifica.Count == 0 ? 0 : _classifica.Max(c => _ordine switch
         {
@@ -694,12 +770,30 @@
     </span>;
 
     /// <summary>L'indirizzo della pagina con tutte le scelte insieme: le chip non si cancellano a vicenda.</summary>
-    private static string Indirizzo(string periodo, string? gruppo, StatsFilter filtro, StatsSort ordine) =>
+    private string Indirizzo(string periodo, string? gruppo, StatsFilter filtro, StatsSort ordine, bool senzaMese = false) =>
         $"/services/stats/division?p={periodo}"
         + (gruppo is null ? "" : $"&g={Uri.EscapeDataString(gruppo)}")
         + (filtro.Type is null ? "" : $"&t={filtro.Type}")
         + (filtro.Where is null ? "" : $"&c={filtro.Where}")
-        + (ordine == StatsSort.Hours ? "" : $"&o={ordine.ToString().ToLowerInvariant()}");
+        + (ordine == StatsSort.Hours ? "" : $"&o={ordine.ToString().ToLowerInvariant()}")
+        + (senzaMese || _meseCorrente ? "" : ChiaveMese(_mese));
+
+    private static string ChiaveMese(DateTimeOffset mese) => "&m=" + mese.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>La stessa pagina su un altro mese. Quello in corso non si scrive: il collegamento resta «il mese di adesso».</summary>
+    private string IndirizzoMese(DateTimeOffset mese) =>
+        Indirizzo(_periodoChiave, _gruppo, _filtro, _ordine, senzaMese: true)
+        + (mese == MonthRanking.FirstDay(DateTimeOffset.UtcNow) ? "" : ChiaveMese(mese)) + "#mese";
+
+    private static string NomeMese(DateTimeOffset mese) =>
+        mese.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentUICulture);
+
+    /// <summary>Posti guadagnati o persi rispetto al mese prima. Se il mese prima è vuoto non c'è niente da dire:
+    /// «nuovo» accanto a tutti sarebbe rumore.</summary>
+    private RenderFragment Spostamento(MonthRankingRow r) => @<text>@if (_primaVuoto) { <span class="kpi-d flat">—</span> }
+        else if (r.Gained is not { } g) { <span class="sx-tag">@L["Stats_MonthNew"]</span> }
+        else if (g == 0) { <span class="kpi-d flat" title="@L["Stats_MonthWas", r.Previous!]">=</span> }
+        else { <span class="kpi-d @(g > 0 ? "up" : "down")" title="@L["Stats_MonthWas", r.Previous!]">@(g > 0 ? "▲" : "▼") @Math.Abs(g)</span> }</text>;
 
     /// <summary>La stessa pagina com'è adesso, con un altro filtro.</summary>
     private string Indirizzo(StatsFilter filtro) => Indirizzo(_periodoChiave, _gruppo, filtro, _ordine);

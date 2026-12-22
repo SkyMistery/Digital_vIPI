@@ -3082,9 +3082,11 @@
   - **Il primo di ogni postazione** (committente: «aggiungi anche il primo di ogni postazione»): nell'elenco «Per
     postazione» della divisione, chi ci ha più ore, col nome breve o il solo VID, e su quante persone. Sempre per ore,
     qualunque sia l'ordine della classifica (`LeadersAsync`). Lo vede chi vede la classifica.
-  - Test: Infrastructure +7, Ui +7. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
+  - **La classifica del mese** (committente: «aggiungi anche la classifica del mese»): riquadro sotto la classifica, mese
+    di calendario UTC scorribile (`m=2026-11`), coi posti guadagnati o persi sul mese prima e chi è nuovo. Segue tipo,
+    postazione e ordine della pagina, non il periodo (`MonthRanking`).
+  - Test: Infrastructure +7, Ui +14. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
     375 px. Non visti: dati veri, la tendina dei suggerimenti aperta.
-  - Proposta non fatta, da decidere: la classifica del mese.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

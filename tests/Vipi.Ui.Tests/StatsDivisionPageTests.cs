@@ -70,9 +70,17 @@ public class StatsDivisionPageTests : TestContext
         public IReadOnlyList<ControllerRanking> Classifica { get; set; } = Array.Empty<ControllerRanking>();
         public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) 
         {
+            // Un mese di calendario è la classifica del mese, il resto è il periodo della pagina.
+            if (f.Day == 1 && f.TimeOfDay == TimeSpan.Zero)
+            {
+                MesiChiesti.Add((f, t, fi, so));
+                return Task.FromResult(Mesi.TryGetValue(f.ToString("yyyy-MM"), out var m) ? m : Array.Empty<ControllerRanking>());
+            }
             ClassificaChiesta = (fi, so);
             return Task.FromResult(Classifica);
         }
+        public Dictionary<string, IReadOnlyList<ControllerRanking>> Mesi { get; } = new();
+        public List<(DateTimeOffset Da, DateTimeOffset A, StatsFilter? Filtro, StatsSort Ordine)> MesiChiesti { get; } = new();
         public (StatsFilter? Filtro, StatsSort Ordine) ClassificaChiesta { get; private set; }
         public (StatsFilter? Filtro, StatsSort Ordine) PosizioneChiesta { get; private set; }
         public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<CoverageCell>();
@@ -89,7 +97,7 @@ public class StatsDivisionPageTests : TestContext
         public Task<IReadOnlyList<StatsLeader>> LeadersAsync(DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(Primi);
         public IReadOnlyList<StatsLeader> Primi { get; set; } = Array.Empty<StatsLeader>();
         public IReadOnlyList<StatsByKey> Postazioni { get; set; } = Array.Empty<StatsByKey>();
-        public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => Task.FromResult<DateTimeOffset?>(null);
+        public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => Task.FromResult<DateTimeOffset?>(new DateTimeOffset(2026, 10, 5, 0, 0, 0, TimeSpan.Zero));
 
         private static Task<IReadOnlyList<T>> Vuoto<T>() => Task.FromResult<IReadOnlyList<T>>(Array.Empty<T>());
     }
@@ -390,4 +398,48 @@ public class StatsDivisionPageTests : TestContext
         Assert.Contains("111111", primi[0]);
         Assert.Contains("222222", primi[1]);
     }
+
+    // ---- La classifica del mese (22 dicembre 2026) --------------------------------------------------------
+
+    private static ControllerRanking Riga(int vid, int ore) => new(vid, 1, ore * 3600L, 0);
+
+    [Fact]
+    public void La_classifica_del_mese_dice_i_posti_guadagnati_persi_e_chi_e_nuovo()
+    {
+        _archivio.Mesi["2026-10"] = new[] { Riga(111111, 9), Riga(222222, 8), Riga(333333, 7), Riga(555555, 6) };
+        _archivio.Mesi["2026-11"] = new[] { Riga(333333, 9), Riga(222222, 8), Riga(444444, 5), Riga(111111, 1) };
+        var cut = RenderSu("p=30&c=LIRF_TWR&o=shifts&m=2026-11");
+
+        var righe = cut.FindAll("#mese tbody tr").Select(r => r.QuerySelectorAll("td")[1].TextContent.Trim()).ToList();
+        Assert.Equal(new[] { "▲ 2", "=", "Stats_MonthNew", "▼ 3" }, righe);
+
+        // Mese intero, estremi compresi, con filtro e ordine della pagina.
+        var (da, a, filtro, ordine) = _archivio.MesiChiesti.Last();
+        Assert.Equal(new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero), da);
+        Assert.Equal(new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero).AddTicks(-1), a);
+        Assert.Equal((new StatsFilter(null, "LIRF_TWR"), StatsSort.Shifts), (filtro, ordine));
+
+        // Il mese resta scelto cambiando il resto, e il resto resta scelto cambiando mese.
+        Assert.Contains(cut.FindAll("nav.chipbar a"), x => x.GetAttribute("href") == "/services/stats/division?p=90&c=LIRF_TWR&o=shifts&m=2026-11");
+        Assert.Equal("/services/stats/division?p=30&c=LIRF_TWR&o=shifts&m=2026-10#mese", cut.Find(".sx-mesi a").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void Col_mese_prima_vuoto_nessuno_e_nuovo_e_prima_dell_archivio_non_si_va()
+    {
+        _archivio.Mesi["2026-10"] = new[] { Riga(111111, 9) };
+        var cut = RenderSu("m=2026-10");
+
+        Assert.Equal("—", cut.Find("#mese tbody tr td:nth-child(2)").TextContent.Trim());
+        Assert.Contains("›", Assert.Single(cut.FindAll(".sx-mesi a")).TextContent);     // solo avanti
+    }
+
+    [Theory]
+    [InlineData("2026-11", "2026-11")]
+    [InlineData("2027-01", "2026-12")]      // futuro
+    [InlineData("0001-01", "2026-12")]      // il mese prima non esiste
+    [InlineData("pippo", "2026-12")]
+    [InlineData(null, "2026-12")]
+    public void Il_mese_dell_indirizzo_illeggibile_vale_quello_in_corso(string? chiesto, string atteso) =>
+        Assert.Equal(atteso, MonthRanking.Parse(chiesto, new DateTimeOffset(2026, 12, 31, 23, 59, 0, TimeSpan.Zero)).ToString("yyyy-MM"));
 }
