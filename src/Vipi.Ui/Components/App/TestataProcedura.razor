@@ -1,0 +1,15 @@
+@* L'intestazione che ordina, nella tabella SID/STAR del documento e in quella della vista rapida. Un clic crescente, due
+   decrescente, tre torna l'ordine del documento. Regola: `OrdineProcedure`. *@
+<th class="@Class" aria-sort="@(Ordine.Colonna != Colonna ? null : Ordine.Decrescente ? "descending" : "ascending")"><button
+        type="button" class="th-ord" title="@Titolo" @onclick="() => OrdineChanged.InvokeAsync(Ordine.Premi(Colonna))">@ChildContent</button></th>
+
+@code {
+    [Parameter, EditorRequired] public ColonnaProcedura Colonna { get; set; }
+    [Parameter, EditorRequired] public OrdineProcedure Ordine { get; set; } = new();
+    [Parameter] public EventCallback<OrdineProcedure> OrdineChanged { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Già nella lingua giusta: un documento può essere bloccato in una lingua che il circuito non sa.</summary>
+    [Parameter] public string? Titolo { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

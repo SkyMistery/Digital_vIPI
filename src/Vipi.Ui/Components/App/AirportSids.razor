@@ -31,19 +31,13 @@
     }
     @if (View.Rows.Count > 1)
     {
-        @* I filtri per colonna (committente, 22 dicembre 2026). Una tendina c'è solo se nella colonna c'è da scegliere, e
-           si decide su TUTTE le righe, non su quelle filtrate: un comando che va e viene mentre si filtra si legge come un
-           guasto. I valori offerti sono invece quelli della pista scelta. Regola: `FiltroProcedure`. *@
+        @* I filtri per colonna (committente, 22 dicembre 2026): le tendine sono quelle della vista rapida. *@
         <div class="sid-filtri" role="group" aria-label="@T("Airport_ProcFilters")">
             <div class="sid-find">
                 <CampoTesto type="search" autocomplete="off" Valore="@_f.Testo" OnInput="Cerca"
                             placeholder="@Tf("Airport_ProcSearch", Etichetta)" aria-label="@Tf("Airport_ProcSearch", Etichetta)" />
             </div>
-            @Tendina("FIX", _f.Fix, FiltroProcedure.Valori(View.Rows, r => r.Fix), FiltroProcedure.Valori(DellaPista, r => r.Fix), v => _f = _f with { Fix = v })
-            @Tendina("Transition", _f.Transition, FiltroProcedure.Valori(View.Rows, r => r.Transition), FiltroProcedure.Valori(DellaPista, r => r.Transition), v => _f = _f with { Transition = v })
-            @Tendina("Type", _f.Type, FiltroProcedure.Valori(View.Rows, r => r.Type), FiltroProcedure.Valori(DellaPista, r => r.Type), v => _f = _f with { Type = v })
-            @Tendina("Cat.", _f.Cat, FiltroProcedure.Voci(View.Rows, r => r.Cat, "ABCDE"), FiltroProcedure.Voci(DellaPista, r => r.Cat, "ABCDE"), v => _f = _f with { Cat = v })
-            @Tendina("WTC", _f.Wtc, FiltroProcedure.Voci(View.Rows, r => r.Wtc, "LMHS"), FiltroProcedure.Voci(DellaPista, r => r.Wtc, "LMHS"), v => _f = _f with { Wtc = v })
+            <TendineProcedure Righe="View.Rows" Filtro="_f with { Pista = _scelta }" FiltroChanged="f => _f = f" Tutti="@T("Airport_FilterAny")" />
             @if (_f.Attivo)
             {
                 <button type="button" class="btn ghost sid-find-x" @onclick="() => _f = new()">✕ @T("Stats_FilterClear")</button>
@@ -62,17 +56,16 @@
        cambio pista, perché le colonne quasi vuote (Condition tutta «—» su una pista, piena sull'altra) si
        afflosciavano e le altre si allargavano. *@
     <table class="res-table sid-table sid-view">
-        @* Le intestazioni ordinano (committente, 22 dicembre 2026): un clic crescente, due decrescente, tre torna l'ordine
-           del documento. Condition è prosa e non ordina. Regola: `OrdineProcedure`. *@
+        @* Le intestazioni ordinano (committente, 22 dicembre 2026). Condition è prosa e non ordina. *@
         <thead><tr>
-            @Testata("col-rwy", ColonnaProcedura.Pista, @<text>@T("Airport_RunwayAbbr")</text>)
-            @Testata("col-fix", ColonnaProcedura.Fix, @<text>FIX</text>)
-            @Testata("col-sid", ColonnaProcedura.Nome, @<text>@Etichetta</text>)
-            @Testata("col-trans", ColonnaProcedura.Transition, @<text><span class="th-lungo">Transition</span><abbr class="th-corto" title="Transition">Tran.</abbr></text>)
-            @if (!Arrivi) { @Testata("col-climb", ColonnaProcedura.Climb, @<text>Initial climb</text>) }
-            @Testata("col-type", ColonnaProcedura.Type, @<text>Type</text>)
-            @Testata("col-cat", ColonnaProcedura.Cat, @<text>Cat.</text>)
-            @Testata("col-wtc", ColonnaProcedura.Wtc, @<text>WTC</text>)
+            <TestataProcedura Class="col-rwy" Colonna="ColonnaProcedura.Pista" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">@T("Airport_RunwayAbbr")</TestataProcedura>
+            <TestataProcedura Class="col-fix" Colonna="ColonnaProcedura.Fix" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">FIX</TestataProcedura>
+            <TestataProcedura Class="col-sid" Colonna="ColonnaProcedura.Nome" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">@Etichetta</TestataProcedura>
+            <TestataProcedura Class="col-trans" Colonna="ColonnaProcedura.Transition" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")"><span class="th-lungo">Transition</span><abbr class="th-corto" title="Transition">Tran.</abbr></TestataProcedura>
+            @if (!Arrivi) { <TestataProcedura Class="col-climb" Colonna="ColonnaProcedura.Climb" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">Initial climb</TestataProcedura> }
+            <TestataProcedura Class="col-type" Colonna="ColonnaProcedura.Type" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">Type</TestataProcedura>
+            <TestataProcedura Class="col-cat" Colonna="ColonnaProcedura.Cat" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">Cat.</TestataProcedura>
+            <TestataProcedura Class="col-wtc" Colonna="ColonnaProcedura.Wtc" @bind-Ordine="_ordine" Titolo="@T("Airport_ProcSort")">WTC</TestataProcedura>
             <th class="col-cond">Condition</th>
         </tr></thead>
         <tbody>
@@ -118,37 +111,9 @@ else
     /// <summary>Quel che si è scelto nella riga dei filtri. La pista resta in <see cref="_scelta"/>: ha il suo seme.</summary>
     private FiltroProcedure _f = new();
 
-    private IEnumerable<AirportSidRowView> DellaPista => View.Rows.Where((_f with { Pista = _scelta }).SullaPista);
-
     private void Cerca(ChangeEventArgs e) => _f = _f with { Testo = e.Value?.ToString() ?? "" };
 
     private OrdineProcedure _ordine = new();
-
-    private RenderFragment Testata(string classe, ColonnaProcedura colonna, RenderFragment nome) => @<th class="@classe"
-        aria-sort="@(_ordine.Colonna != colonna ? null : _ordine.Decrescente ? "descending" : "ascending")"><button
-            type="button" class="th-ord" title="@T("Airport_ProcSort")" @onclick="() => _ordine = _ordine.Premi(colonna)">@nome</button></th>;
-
-    /// <summary>Una tendina di colonna. Il valore scelto resta fra le voci anche se la pista nuova non ce l'ha: sparendo,
-    /// la tendina direbbe «tutti» mentre il filtro è ancora acceso.</summary>
-    private RenderFragment Tendina(string nome, string? scelto, IReadOnlyList<string> tutti, IReadOnlyList<string> voci, Action<string?> scegli) => @<text>
-        @if (tutti.Count > 1)
-        {
-            <label class="sid-tend @(scelto is null ? null : "on")">
-                <span>@nome</span>
-                <select value="@(scelto ?? "")" @onchange="e => scegli(e.Value?.ToString() is { Length: > 0 } v ? v : null)">
-                    <option value="">@T("Airport_FilterAny")</option>
-                    @if (scelto is not null && !voci.Contains(scelto, StringComparer.OrdinalIgnoreCase))
-                    {
-                        <option value="@scelto">@scelto</option>
-                    }
-                    @foreach (var v in voci)
-                    {
-                        <option value="@v">@v</option>
-                    }
-                </select>
-            </label>
-        }
-    </text>;
 
     [Parameter, EditorRequired] public AirportSidView View { get; set; } = AirportSidView.Empty;
 

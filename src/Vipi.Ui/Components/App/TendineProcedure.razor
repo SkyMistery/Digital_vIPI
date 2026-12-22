@@ -1,0 +1,45 @@
+@* Le tendine per colonna sopra una tabella SID/STAR: documento e vista rapida (committente, 22 dicembre 2026).
+   Una tendina c'è solo se nella colonna c'è da scegliere, e si decide su TUTTE le righe, non su quelle filtrate: un
+   comando che va e viene mentre si filtra si legge come un guasto. I valori offerti sono invece quelli della pista
+   scelta. Regola: `FiltroProcedure`. *@
+@Tendina("FIX", Filtro.Fix, FiltroProcedure.Valori(Righe, r => r.Fix), FiltroProcedure.Valori(DellaPista, r => r.Fix), v => Filtro with { Fix = v })
+@Tendina("Transition", Filtro.Transition, FiltroProcedure.Valori(Righe, r => r.Transition), FiltroProcedure.Valori(DellaPista, r => r.Transition), v => Filtro with { Transition = v })
+@Tendina("Type", Filtro.Type, FiltroProcedure.Valori(Righe, r => r.Type), FiltroProcedure.Valori(DellaPista, r => r.Type), v => Filtro with { Type = v })
+@Tendina("Cat.", Filtro.Cat, FiltroProcedure.Voci(Righe, r => r.Cat, "ABCDE"), FiltroProcedure.Voci(DellaPista, r => r.Cat, "ABCDE"), v => Filtro with { Cat = v })
+@Tendina("WTC", Filtro.Wtc, FiltroProcedure.Voci(Righe, r => r.Wtc, "LMHS"), FiltroProcedure.Voci(DellaPista, r => r.Wtc, "LMHS"), v => Filtro with { Wtc = v })
+
+@code {
+    /// <summary>Tutte le righe della tabella, non quelle filtrate.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<AirportSidRowView> Righe { get; set; } = Array.Empty<AirportSidRowView>();
+
+    /// <summary>Il filtro com'è adesso, pista compresa.</summary>
+    [Parameter, EditorRequired] public FiltroProcedure Filtro { get; set; } = new();
+    [Parameter] public EventCallback<FiltroProcedure> FiltroChanged { get; set; }
+
+    /// <summary>La voce «tutti», già nella lingua giusta.</summary>
+    [Parameter, EditorRequired] public string Tutti { get; set; } = "";
+
+    private IEnumerable<AirportSidRowView> DellaPista => Righe.Where(Filtro.SullaPista);
+
+    /// <summary>Una tendina di colonna. Il valore scelto resta fra le voci anche se la pista nuova non ce l'ha: sparendo,
+    /// la tendina direbbe «tutti» mentre il filtro è ancora acceso.</summary>
+    private RenderFragment Tendina(string nome, string? scelto, IReadOnlyList<string> tutti, IReadOnlyList<string> voci, Func<string?, FiltroProcedure> scegli) => @<text>
+        @if (tutti.Count > 1)
+        {
+            <label class="sid-tend @(scelto is null ? null : "on")">
+                <span>@nome</span>
+                <select value="@(scelto ?? "")" @onchange="e => FiltroChanged.InvokeAsync(scegli(e.Value?.ToString() is { Length: > 0 } v ? v : null))">
+                    <option value="">@Tutti</option>
+                    @if (scelto is not null && !voci.Contains(scelto, StringComparer.OrdinalIgnoreCase))
+                    {
+                        <option value="@scelto">@scelto</option>
+                    }
+                    @foreach (var v in voci)
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </select>
+            </label>
+        }
+    </text>;
+}
