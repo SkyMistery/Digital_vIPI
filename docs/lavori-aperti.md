@@ -43,7 +43,14 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 📦 A174 — 1.80.0 PRONTA DA CARICARE: la freccia del vAWOS (S141), le statistiche ATC a sezioni richiudibili (S142) (22 dicembre 2026)
+### ✅ A174 — 1.80.0 ONLINE: la freccia del vAWOS (S141), le statistiche ATC a sezioni richiudibili (S142, S143) (22 dicembre 2026)
+
+✅ Online dal 22 dicembre 2026: il committente dice «online 1.80.0». Da fuori, da anonimo (21:51Z): `/` 302, Ricerca e API
+401, `vipi-theme.css`, `vipi-ui.js` e `vipi-awos.js` identici al pacchetto, `/vsop/health` e `/vsop/health/ready` Healthy.
+Col login del committente, in sola lettura: timbro `1.80.0 · 5925321`, `Schema 0`, 0 righe gravi, Ricerca «LIRF» 25
+documenti; statistiche della divisione con una sezione chiusa che resta chiusa cambiando periodo (navigazione enhanced
+vera) e larghe 375 px da telefono con l'avviso in vista; vAWOS di LIRF, un clic gira la freccia in giallo e il secondo la
+riporta com'era.
 
 MINOR **senza migrazioni**, misurata dalla **1.79.0** (`c3853f9`) che gira. Timbro **`1.80.0 · 5925321`**. Il committente:
 «Fondi e prepara», poi «Vai avanti» per S143.

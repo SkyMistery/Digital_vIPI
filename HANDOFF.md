@@ -6,10 +6,10 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026, notte
 >
-> **📦 Pronta da caricare: 1.80.0** (§A174, timbro `1.80.0 · 5925321`, 14 file, zip `241244ba…`, MINOR senza
-> migrazioni, misurata dalla 1.79.0): Sito S141, la freccia del vAWOS ruota a ogni clic; S142, le sezioni delle
-> statistiche ATC si chiudono dal titolo; S143, le etichette dei titoli vanno a capo da telefono. Online è la **1.79.0**
-> finché il committente non carica. ⚠️ Aperto: SDK 10.0.402.
+> **✅ Online: 1.80.0** (`Schema 0`, health Healthy, zero righe gravi; CSS `fa5f77cc`; **in `main` non resta codice fuori
+> pacchetto**) (§A174, timbro `1.80.0 · 5925321`, 14 file, zip `241244ba…`, MINOR senza migrazioni, misurata dalla
+> 1.79.0): Sito S141, la freccia del vAWOS ruota a ogni clic; S142, le sezioni delle statistiche ATC si chiudono dal
+> titolo; S143, le etichette dei titoli vanno a capo da telefono. ⚠️ Aperto: SDK 10.0.402.
 >
 > ## ▶ Il punto — 22 dicembre 2026, sera
 >
