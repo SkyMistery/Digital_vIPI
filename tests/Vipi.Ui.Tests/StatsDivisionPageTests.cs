@@ -222,6 +222,22 @@ public class StatsDivisionPageTests : TestContext
     }
 
     /// <summary>
+    /// S143 (regressione della S142, trovata dal Master sul pacchetto): un'etichetta lunga nel titolo allargava la pagina
+    /// da telefono. Presidio sul foglio: la larghezza a schermo qui non la misura nessuno.
+    /// </summary>
+    [Fact]
+    public void L_etichetta_accanto_al_titolo_va_a_capo()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "src", "Vipi.Ui"))) dir = dir.Parent;
+        var foglio = File.ReadAllLines(Path.Combine(dir!.FullName, "src", "Vipi.Ui", "wwwroot", "vipi-theme.css"));
+
+        var regola = Assert.Single(foglio, r => r.StartsWith(":where(.vipi-root) .sx-fold>.sx-fold-h .sx-tag{", StringComparison.Ordinal));
+        Assert.Contains("white-space:normal", regola);
+        Assert.Contains("max-width:100%", regola);
+    }
+
+    /// <summary>
     /// ⚠️ Un socio con la classifica accesa è DENTRO la pagina: la sezione aeroporti non deve solo essere
     /// nascosta, la sua query non deve nemmeno partire.
     /// </summary>
