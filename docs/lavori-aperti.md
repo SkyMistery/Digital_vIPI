@@ -43,10 +43,10 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 🔨 A172 — 1.78.0 IN RIFACIMENTO: via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
+### 📦 A172 — 1.78.0 PRONTA DA CARICARE (secondo giro): via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
 
 MINOR con **una migrazione distruttiva** — 🔴 **non si torna indietro con le rinomine** —, misurata dalla **1.77.0**
-(`5135ae6`) che gira. Timbro **`1.78.0 · 192fd83`**. Fusi su richiesta del committente («Fondi S135 e S136»); CI di `main`
+(`5135ae6`) che gira. Timbro **`1.78.0 · 59e7243`**. Fusi su richiesta del committente («Fondi S135 e S136»); CI di `main`
 verde sulla fusione (`e8b254e1`, run 51105170331). Online resta la 1.77.0 finché il committente non carica.
 - **S135** (`sito/lavori` @ `29a3f664`, CI run 51080400399, fusione `a837374e`): migrazione `TogliNoteDelloScalo`
   (SQLite `20261222140102`, MySQL `20261222140128`), `DropColumn` di `AirportLvpMinima.Note` e
@@ -64,7 +64,15 @@ verde sulla fusione (`e8b254e1`, run 51105170331). Online resta la 1.77.0 finch�
   all'atteso (App 3485, Infra 2254, Ui 2156, E2E 510).
 - ⏸ **S96** tabellone resta fuori (`fix/tabellone`). `lab/f3` non toccato (non fuso per scelta del committente).
 
-**19 file** (`solo-19-file-1.78.0`): Domain, Application, Infrastructure.MySqlMigrations, Infrastructure, Hosting, Ui,
+**Secondo giro, quello da caricare**: **22 file** (`solo-22-file-1.78.0`), i 19 qui sotto più `vipi-print.css` (+ `.br`,
+`.gz`), dal publish `linux-x64-20261222b`, confrontato con la 1.77.0: 482 file, 26 con impronta diversa, fuori i due
+assiemi Aurora. CSS `vipi-theme.css?v=b99017c4`. Sha256 dello zip `795dd059bf387965ebec73bc6bb2fc24d1e46095f3fef28969c07c44fa24a919`.
+Fusione `e2ce6884`, build 0 avvisi, 18 riepiloghi `Passed!`, conteggi identici (Ui 2165). Rifatto tutto il percorso
+1.77.0 → 1.78.0 su una copia nuova del database di sviluppo (cancellata): migrazione, note nei paragrafi, `Schema 0`,
+11 controlli verdi, statistiche. SID/STAR con le procedure vere del sectorfile: LIRF (206 SID: «Tutte», ricerca, tendina,
+i tre clic sull'intestazione), LIBD con SID e STAR, i vSOP di LIBG e LIBV; schermo, 375 px e stampa senza comandi.
+
+**Primo giro, MAI caricato** (`publish_old/20261222a`, timbro `192fd83`): 19 file (`solo-19-file-1.78.0`): Domain, Application, Infrastructure.MySqlMigrations, Infrastructure, Hosting, Ui,
 Host (dll + pdb), `en/Vipi.Ui.resources.dll`, `vipi-theme.css` (+ `.br`, `.gz`) e `endpoints.json`, confrontati col
 publish della **1.77.0** (`publish_old/20261104a`): 482 file, 23 con impronta diversa, nessuno nuovo né sparito; fuori
 AuroraBridge.Contracts e AuroraProfiles (sorgente invariato, solo MVID). L'unica `const` toccata è `NotaMassima`, tolta.

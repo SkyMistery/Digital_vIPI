@@ -1,12 +1,15 @@
 # Pacchetto 1.78.0 — solo i file cambiati
 
-> **Timbro:** `1.78.0 · 192fd83` (22 dicembre 2026), nel **piè di pagina** (staff), nella riga `Versione` della
+> **Timbro:** `1.78.0 · 59e7243` (22 dicembre 2026), nel **piè di pagina** (staff), nella riga `Versione` della
 > **Diagnostica** e in `diagnostica/avvio-diagnostica.txt`.
 
 > **Parte da 1.77.0** (`5135ae6`, online dal 4 novembre). È una **MINOR con una migrazione DISTRUTTIVA**
 > (`TogliNoteDelloScalo`: toglie `AirportLvpMinima.Note` e `AirportRunwayRules.Note`). La applica il sito da solo al
 > primo avvio. Nessun segreto nuovo, nessuna configurazione da toccare.
-> **19 file**: 1 in **`en/`**, 3 in **`wwwroot/_content/Vipi.Ui/`** e 15 in **radice**.
+> **22 file**: 1 in **`en/`**, 6 in **`wwwroot/_content/Vipi.Ui/`** e 15 in **radice**.
+
+> 🔴 **Questo è il secondo giro della 1.78.0** (dentro anche S137 e S138). Il primo, timbro `192fd83` e cartella
+> `solo-19-file-1.78.0`, **non si carica**.
 
 > 🔴 **NON SI TORNA INDIETRO con le rinomine.** Dopo il primo avvio le due colonne non ci sono più, e la 1.77.0 le
 > cerca. Per tornare indietro serve la copia del database fatta prima.
@@ -45,14 +48,20 @@ WHERE r.Note IS NOT NULL;
 - **S136 — «Le tue posizioni»** nella pagina personale (`/services/stats`): il proprio posto per tipo e per postazione.
   Si vede anche a classifica spenta, perché non dice niente degli altri.
 
-## I 19 file, e l'ordine
+- **S137 — la tabella SID/STAR si filtra**, nei documenti d'aeroporto e nei vSOP militari: ricerca per punto o nome e
+  una tendina per FIX, Transition, Type, Cat. e WTC. Fra le piste c'è anche «Tutte». I comandi non si stampano.
+- **S138 — la tabella SID/STAR si ordina** dalle intestazioni: un clic crescente, due decrescente, tre torna l'ordine
+  del documento. Corretta una sezione STAR che si apriva vuota se la pista in uso non aveva procedure sue.
+
+## I 22 file, e l'ordine
 
 Le impronte `sha256` stanno in `IMPRONTE.txt`, dentro la cartella del pacchetto.
 
 1. **`en/` (1)** — per primo: `en/Vipi.Ui.resources.dll`
-2. **`wwwroot/_content/Vipi.Ui/` (3)**:
+2. **`wwwroot/_content/Vipi.Ui/` (6)**:
 
 ```
+vipi-print.css   vipi-print.css.br   vipi-print.css.gz
 vipi-theme.css   vipi-theme.css.br   vipi-theme.css.gz
 ```
 
@@ -87,12 +96,13 @@ impronta, confrontando con la 1.77.0 che gira, e col `git diff`.
 `https://atc.it.ivao.aero/services/vsop/search`, scrivete **`LIRF`**: devono comparire **dei documenti** (vIPI Roma,
 LIRF…), non solo la riga «N risultati». «0 risultati per LIRF» è un **guasto**, anche se la riga è cambiata.
 
-- il timbro **`1.78.0 · 192fd83`** nel piè di pagina (staff);
+- il timbro **`1.78.0 · 59e7243`** nel piè di pagina (staff);
 - 🔴 in Diagnostica **`Schema` = `0`**: dice che la migrazione è passata;
-- da fuori l'indirizzo del foglio di stile dev'essere `vipi-theme.css?v=cda51b2c` (se la pagina appare senza stile, è
+- da fuori l'indirizzo del foglio di stile dev'essere `vipi-theme.css?v=b99017c4` (se la pagina appare senza stile, è
   il CSS vecchio in cache o non caricato con l'indice);
 - in uno scalo con le LVP scritte, il testo della nota è ancora nella sezione LVP;
-- `/services/stats/division`: scrivete `LIRF` nel campo e premete «Filtra», la classifica cambia.
+- `/services/stats/division`: scrivete `LIRF` nel campo e premete «Filtra», la classifica cambia;
+- in una vIPI d'aeroporto con le SID (LIRF): «Tutte», poi un clic su «FIX» nell'intestazione, la tabella si riordina.
 
 ## Dopo il carico
 
