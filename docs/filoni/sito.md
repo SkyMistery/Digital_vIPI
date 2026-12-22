@@ -3123,6 +3123,20 @@
     niente `deploy/`, niente codice comune. Test: Ui +4.
   - **Difetto trovato a schermo**: con la pista in uso senza procedure sue la sezione si apriva vuota, nessuna pista accesa
     (sulle STAR capita). Ora parte da «Tutte». Provato: SID e STAR, scuro 1280 px, chiaro 375 px, dati inventati.
+- 🟢 **S140** falsi «Trasferimento senza ripiego» di LIBB, LIRR e LIPP, che tengono `/vsop/health` in Degraded (22-dic,
+  assegnato dal Master con la 1.78.0 online). Ramo `fix/ripiego-altro-acc`. Tutte e tre le righe sono **false**:
+  - **LIBB e LIRR** (`LIBB_ES_CTR` → `LIRR_NC`/`NE`/`TS_CTR`): chiuso Brindisi la sonda trovava Roma sui punti di confine.
+    Il committente: quel traffico va su UNICOM. È la regola di Ginevra (29 settembre) fra ACC italiani: **corretta la
+    sonda**, un settore di un altro ACC non è un ripiego mancante. Chi lo vuole lo dichiara con un ripiego.
+  - **LIPP** (`LIPP_CE1_CTR` → `LIPP_SW1_CTR`): il committente, SW1 apre «solo con CE1». L'elenco di Padova in Struttura lo
+    dice già (visto in produzione), ma era segnato come esempi e quindi non vincolava: **è un dato**. Il committente ha
+    confermato che le quattro configurazioni sono tutte e ha chiesto al filone di accendere «L'elenco è completo» in
+    produzione («sì, sono tutte e quattro, accendilo tu»): fatto il 22-dic alle 17:58Z, la riga di LIPP è sparita.
+  - **Non c'entrano** UKOVA e BARBI (un punto senza posizione non dà mai questo rilievo) né l'anello doppio di
+    `LIRR_TS_CTR` (riparato in lettura).
+  - **Da quando**: non accertato. Il registro non ha modifiche di gerarchia dopo il 10 ottobre; restano gli accordi o le
+    forme dei settori lette da IVAO.
+  - Codice comune `Vipi.Application` (`ConsistencyReportService`). Niente migrazione, niente `deploy/`. Test: Application +2.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

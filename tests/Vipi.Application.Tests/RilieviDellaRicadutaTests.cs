@@ -317,6 +317,46 @@ public class RilieviDellaRicadutaTests
         Assert.Empty(Rilievi(d, "Trasferimento senza ripiego", rinvio: contesto));
     }
 
+    /// <summary>
+    /// 🔴 S140, produzione del 22 dicembre 2026: <c>LIBB_ES_CTR → LIRR_NE_CTR</c>. Chiuso Brindisi, sui punti di confine
+    /// la forma di Roma si sovrappone — ma il committente dice che quel traffico va su UNICOM, non a Roma. La
+    /// controprova sta accanto: lo stesso disegno dentro UN ACC è un ripiego che manca davvero.
+    /// </summary>
+    [Theory]
+    [InlineData("LIRR", false)]
+    [InlineData("LIBB", true)]
+    public void Chi_copre_il_punto_conta_solo_se_e_dello_stesso_ACC_del_ricevente(string accDellAltro, bool siSegnala)
+    {
+        const string quadrato = "[[8,44],[12,44],[12,46],[8,46]]";
+        SectorVolumeRow riga(string cs, string? padre, SectorType tipo, string acc) =>
+            new(cs, padre, tipo, null,
+                new[] { new ShapePart(quadrato, 0, null, AirspaceDatum.Amsl, AirspaceDatum.Amsl, "", "") },
+                ShapeSource.Source, acc);
+
+        const string brindisi = "LIBB_ES_CTR", altro = "LIRR_NE_CTR", cedente = "LIBD_CS0_APP";
+        var settori = new List<SectorVolumeRow>
+        {
+            riga(brindisi, null, SectorType.Ctr, "LIBB"),
+            riga(cedente, brindisi, SectorType.App, "LIBB"),
+            riga(altro, null, SectorType.Ctr, accDellAltro),
+        };
+        var padri = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            [brindisi] = null, [cedente] = brindisi, [altro] = null,
+        };
+        var contesto = new CoverageFallbackContext(settori,
+            new HashSet<string>(settori.Select(x => x.Callsign), StringComparer.OrdinalIgnoreCase),
+            new CopPositions(new[] { ("GHE", 45.0, 10.0) }),
+            new Dictionary<string, IReadOnlyList<FallbackRow>>(StringComparer.OrdinalIgnoreCase),
+            cs => padri.GetValueOrDefault(cs));
+
+        var trovati = Rilievi(ConPunti(new TransferLadderRow("LIBB", 1, "GHE", brindisi, cedente, 14000)),
+            "Trasferimento senza ripiego", rinvio: contesto);
+
+        if (siSegnala) Assert.Contains($"{brindisi} → {altro}", Assert.Single(trovati).Detail);
+        else Assert.Empty(trovati);
+    }
+
     /// <summary>Con un padre sotto, la scala continua e non si segnala niente.</summary>
     [Fact]
     public void Un_ricevente_col_padre_non_si_segnala()
