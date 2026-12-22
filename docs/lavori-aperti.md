@@ -43,11 +43,22 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 📦 A172 — 1.78.0 PRONTA DA CARICARE (secondo giro): via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
+### ✅ A172 — 1.78.0 ONLINE: via le colonne delle note (S135), le statistiche ATC filtrate (S136), la tabella SID/STAR (S137, S138), migrazione DISTRUTTIVA (22 dicembre 2026)
+
+✅ Online dal 22 dicembre 2026: il committente dice «online 1.78». Da fuori, da anonimo (17:32Z): `/` 302, Ricerca,
+statistiche e API 401, `vipi-theme.css` e `vipi-print.css` identici al pacchetto, `/vsop/health/ready` Healthy. Col login
+del committente, in sola lettura: timbro `1.78.0 · 59e7243`, `Schema 0` (la migrazione è passata), Ricerca «LIRF» 25
+documenti, statistiche della divisione 2,4 s (1,4 s su «Tutto» per LIRF), LIRF con 206 SID che si filtrano per pista e
+si ordinano.
+🔎 **`/vsop/health` è `Degraded`** per tre righe gravi «Trasferimento senza ripiego»: LIBB (`LIBB_ES_CTR` → `LIRR_NC_CTR`,
+`LIRR_NE_CTR`, `LIRR_TS_CTR`), LIPP (`LIPP_CE1_CTR` → `LIPP_SW1_CTR`), LIRR (`LIBB_ES_CTR` → `LIRR_NE_CTR`,
+`LIRR_TS_CTR`). Il pacchetto non tocca né quel controllo né i trasferimenti (`git diff 5135ae6 59e7243`); da quando ci
+sono non si sa: il 4 novembre era Healthy e prima del carico non si era guardato. Si sistema in Trasferimenti o, se la
+riga è falsa come quella di LIMM in ottobre, lo guarda il Sito.
 
 MINOR con **una migrazione distruttiva** — 🔴 **non si torna indietro con le rinomine** —, misurata dalla **1.77.0**
 (`5135ae6`) che gira. Timbro **`1.78.0 · 59e7243`**. Fusi su richiesta del committente («Fondi S135 e S136»); CI di `main`
-verde sulla fusione (`e8b254e1`, run 51105170331). Online resta la 1.77.0 finché il committente non carica.
+verde sulla fusione (`e8b254e1`, run 51105170331).
 - **S135** (`sito/lavori` @ `29a3f664`, CI run 51080400399, fusione `a837374e`): migrazione `TogliNoteDelloScalo`
   (SQLite `20261222140102`, MySQL `20261222140128`), `DropColumn` di `AirportLvpMinima.Note` e
   `AirportRunwayRules.Note`; via i due traslochi della 1.71.0 e il codice delle note. Le release di prima del 21 ottobre

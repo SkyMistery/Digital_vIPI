@@ -6,12 +6,12 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026
 >
-> **📦 Pronta da caricare: 1.78.0, secondo giro** (§A172, timbro `1.78.0 · 59e7243`, 22 file, zip `795dd059…`; 🔴 il
-> primo giro, zip `84d4e143…`, NON si carica; MINOR con una
-> migrazione **DISTRUTTIVA**, misurata dalla 1.77.0): Sito S135, via le colonne delle note di LVP e regole piste
-> (`TogliNoteDelloScalo`), e S136, filtri, posizioni e classifica del mese nelle statistiche ATC; S137 e S138, la tabella SID/STAR. Online è la **1.77.0**
-> finché il committente non carica. 🔴 Prima del carico, in produzione: copia del database e le due domande del foglio,
-> che non devono dare righe; indietro si torna solo con la copia. ⚠️ Aperto: SDK 10.0.402.
+> **✅ Online: 1.78.0** (`Schema 0`: la migrazione distruttiva `TogliNoteDelloScalo` è passata; CSS `b99017c4`; **in
+> `main` non resta codice fuori pacchetto**) (§A172, timbro `1.78.0 · 59e7243`, 22 file, zip `795dd059…`, misurata dalla
+> 1.77.0): Sito S135, via le colonne delle note di LVP e regole piste; S136, filtri, posizioni e classifica del mese
+> nelle statistiche ATC; S137 e S138, la tabella SID/STAR si filtra e si ordina. 🔎 `/vsop/health` dice `Degraded` per
+> tre «Trasferimento senza ripiego» (LIBB, LIPP, LIRR): sono dati, non il pacchetto. Indietro si torna solo con la copia
+> del database. ⚠️ Aperto: SDK 10.0.402.
 >
 > ## ▶ Il punto — 4 novembre 2026
 >
