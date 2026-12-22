@@ -4,6 +4,11 @@
 > Master sul clone (`main`), Sito in `vipi-sito` su `sito/lavori`, Lab in `vipi-lab` su `lab/f3`; la storia di ogni
 > filone sta in `docs/filoni/<filone>.md`, e questo file lo scrive solo il Master. Conteggi: `tests/conteggi/`.
 >
+> ## ▶ Il punto — 22 dicembre 2026, notte
+>
+> **🔨 1.80.0 in preparazione** (§A174, MINOR senza migrazioni): Sito S141, la freccia del vAWOS ruota a ogni clic; S142,
+> le sezioni delle statistiche ATC si chiudono dal titolo. Online è la **1.79.0**.
+>
 > ## ▶ Il punto — 22 dicembre 2026, sera
 >
 > **✅ Online: 1.79.0** (`Schema 0`; `/vsop/health` di nuovo **Healthy**, zero righe gravi in Diagnostica; CSS `51dd16ae`;

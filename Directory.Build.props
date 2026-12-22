@@ -1535,6 +1535,13 @@
       avviava due login, e il ritorno da IVAO falliva per «nonce». Tocca Vipi.Ui e Vipi.Host per il timbro.
     -->
     <!--
+      1.80.0 — MINOR, NESSUNA migrazione. Su 1.79.0 (c3853f9, online dal 22 dicembre 2026). Dentro: S141, nel vAWOS ogni
+      clic ruota la freccia della pista (verde la direzione in uso, gialla l'altra); S142, le sezioni delle statistiche
+      ATC si chiudono dal titolo e il browser lo ricorda, e lo script comune non perde più la scelta dei riquadri dopo una
+      navigazione. Tocca Vipi.Ui (vipi-awos.js, vipi-ui.js, vipi-theme.css) e Vipi.Host per il timbro. Si torna alla
+      1.79.0 con le rinomine. Dettaglio: LEGGIMI-PACCHETTO-1.80.0.md, §A174.
+    -->
+    <!--
       1.79.0 — MINOR, NESSUNA migrazione. Su 1.78.0 (59e7243, online dal 22 dicembre 2026). Dentro: S139, filtri per
       colonna e ordine dalle intestazioni anche nella tabella SID della vista rapida (vista live e ricerca); S140, la
       Diagnostica non chiama più «Trasferimento senza ripiego» un settore di un altro ACC che copre il punto. Tocca
@@ -2173,7 +2180,7 @@
       Vipi.Domain, Vipi.Application, Vipi.Infrastructure, Vipi.Infrastructure.MySqlMigrations, Vipi.Ui
       (+ frasi IT/EN, vipi-theme.css) e Vipi.Host per il timbro.
     -->
-    <VipiVersione>1.79.0</VipiVersione>
+    <VipiVersione>1.80.0</VipiVersione>
   </PropertyGroup>
 
 </Project>

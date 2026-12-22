@@ -43,6 +43,16 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
+### 🔨 A174 — 1.80.0 in preparazione: la freccia del vAWOS (S141), le statistiche ATC a sezioni richiudibili (S142) (22 dicembre 2026)
+
+MINOR **senza migrazioni**, sopra la **1.79.0** (`c3853f9`) che gira. Il committente: «Fondi e prepara».
+- **S141** (`fix/awos-freccia` @ `10331070`): nel vAWOS ogni clic ruota la freccia della striscia, verde se è la direzione
+  della pista in uso, gialla se è l'altra, grigia senza pista in uso. Prima il giro era a tre clic.
+- **S142** (`fix/statistiche-richiudibili` @ `190743f1`, CI run 51156402971, contiene S141): nelle statistiche ATC ogni
+  sezione si chiude e si riapre dal titolo e il browser lo ricorda (`StatsSezione`). ⚠️ Tocca lo script comune
+  `vipi-ui.js`: dopo una navigazione enhanced ogni `<details data-persist>` riprende lo stato ricordato.
+- Fusi insieme, nessun conflitto. Solo `Vipi.Ui`, nessun codice comune.
+
 ### ✅ A173 — 1.79.0 ONLINE: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
 
 ✅ Online dal 22 dicembre 2026: il committente dice «online 1.79.0». Da fuori, da anonimo (19:26Z): `/` 302, Ricerca e API
