@@ -442,6 +442,7 @@
   <data name="Airport_FilterAny" xml:space="preserve"><value>all</value></data>
   <data name="Airport_ProcCount" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Airport_ProcNone" xml:space="preserve"><value>No {0} with these filters.</value></data>
+  <data name="Airport_ProcSort" xml:space="preserve"><value>Sort by this column; the third click restores the document order</value></data>
   <data name="Airport_Use" xml:space="preserve"><value>Use</value></data>
   <data name="Airport_LengthM" xml:space="preserve"><value>Length (m)</value></data>
   <data name="Airport_RwyLegend" xml:space="preserve"><value>&lt;span class="rwy-key arr"&gt;green for arrivals&lt;/span&gt; and &lt;span class="rwy-key dep"&gt;blue for departures&lt;/span&gt; recommended</value></data>

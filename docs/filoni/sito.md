@@ -3114,6 +3114,15 @@
   - Solo `Vipi.Ui`: niente migrazione, niente `deploy/`, niente codice comune.
   - Test: Ui +5. Provato a schermo su DB nuovo con 23 SID inventate: filtri combinati, ricerca e cancellazione, scuro
     1280 px, chiaro 375 px. Non visti: dati veri, STAR, un documento militare, la stampa.
+- 🟢 **S138** (22-dic, committente in chat: «Poi fai in modo di ordinare le sid in base al nome o a qualche altro parametro
+  utile»). Ramo `fix/sid-ordine`, costruito sopra `fix/sid-filtri` (S137).
+  - Le intestazioni della tabella SID/STAR del documento ordinano: pista, FIX, nome, transition, initial climb, type,
+    categoria e WTC. Un clic crescente, due decrescente, tre torna l'ordine del documento (punto e priorità dello staff).
+  - L'initial climb si ordina come numero, FL compresi; «—» sta in fondo nei due versi. Regola in `OrdineProcedure`, pura.
+  - È una scelta di lettura come i filtri: non si salva e non tocca il documento. Solo `Vipi.Ui`: niente migrazione,
+    niente `deploy/`, niente codice comune. Test: Ui +4.
+  - **Difetto trovato a schermo**: con la pista in uso senza procedure sue la sezione si apriva vuota, nessuna pista accesa
+    (sulle STAR capita). Ora parte da «Tutte». Provato: SID e STAR, scuro 1280 px, chiaro 375 px, dati inventati.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

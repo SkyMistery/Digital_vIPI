@@ -5,6 +5,7 @@ using Vipi.Application.Abstractions;
 using Vipi.Application.Content;
 using Vipi.Application.Weather;
 using Vipi.Ui.Components.App;
+using Vipi.Ui.Shared;
 using Xunit;
 
 namespace Vipi.Ui.Tests;
@@ -463,6 +464,52 @@ public class SezioniAeroportoTests : TestContext
 
         cut.FindAll(".cfg-btn").First().Click();
         Assert.Equal(new[] { "ELKA1X" }, Codici(cut));
+    }
+
+    /// <summary>La pista in uso senza procedure sue non apre la sezione su una tabella vuota: si parte da «Tutte».</summary>
+    [Fact]
+    public void Una_pista_in_uso_senza_procedure_parte_da_tutte()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, SidDaFiltrare()).Add(x => x.InitialRunway, "25"));
+
+        Assert.Equal(3, Codici(cut).Length);
+        Assert.Contains("Airport_AllRunways", cut.Find(".cfg-btn.on").TextContent);
+    }
+
+    /// <summary>Le intestazioni ordinano: crescente, decrescente, e al terzo clic torna l'ordine del documento.</summary>
+    [Fact]
+    public void L_intestazione_ordina_e_al_terzo_clic_torna_l_ordine_del_documento()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, SidDaFiltrare()));
+        void Premi() => cut.Find("th.col-sid button").Click();
+
+        Premi();
+        Assert.Equal(new[] { "ALAX3B", "ALAX7G", "ELKA1X" }, Codici(cut));
+        Assert.Equal("ascending", cut.Find("th.col-sid").GetAttribute("aria-sort"));
+        Premi();
+        Assert.Equal(new[] { "ELKA1X", "ALAX7G", "ALAX3B" }, Codici(cut));
+        Assert.Equal("descending", cut.Find("th.col-sid").GetAttribute("aria-sort"));
+        Premi();
+        Assert.Equal(new[] { "ALAX7G", "ALAX3B", "ELKA1X" }, Codici(cut));
+        Assert.Null(cut.Find("th.col-sid").GetAttribute("aria-sort"));
+
+        // L'ordine resta quando si filtra, e la Condition, che è prosa, non ordina.
+        Premi();
+        Tendina(cut, "FIX").Change("ALAXI");
+        Assert.Equal(new[] { "ALAX3B", "ALAX7G" }, Codici(cut));
+        Assert.Empty(cut.FindAll("th.col-cond button"));
+    }
+
+    /// <summary>⚠️ La quota si ordina come numero, e chi non ce l'ha sta in fondo nei due versi.</summary>
+    [Theory]
+    [InlineData(false, "5000|5,500 ft|FL90|10000 (to coord with APP)|—|to coord with APP")]
+    [InlineData(true, "10000 (to coord with APP)|FL90|5,500 ft|5000|—|to coord with APP")]
+    public void L_initial_climb_si_ordina_come_numero(bool decrescente, string atteso)
+    {
+        var righe = new[] { "10000 (to coord with APP)", "—", "5,500 ft", "to coord with APP", "FL90", "5000" }
+            .Select(q => new AirportSidRowView("16L", "ALAXI", "ALAX7G", "—", q, "RNAV", "—", "—", "—"));
+
+        Assert.Equal(atteso.Split('|'), new OrdineProcedure(ColonnaProcedura.Climb, decrescente).Applica(righe).Select(r => r.InitialClimb));
     }
 
     /// <summary>Una colonna con un valore solo non ha niente da scegliere, e una tabella di una riga nemmeno.</summary>
