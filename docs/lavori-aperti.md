@@ -43,7 +43,12 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 📦 A173 — 1.79.0 PRONTA DA CARICARE: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
+### ✅ A173 — 1.79.0 ONLINE: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
+
+✅ Online dal 22 dicembre 2026: il committente dice «online 1.79.0». Da fuori, da anonimo (19:26Z): `/` 302, Ricerca e API
+401, `vipi-theme.css?v=51dd16ae`, `/vsop/health/ready` Healthy e **`/vsop/health` Healthy**: S140 visto sui dati veri. Col
+login del committente, in sola lettura: timbro `1.79.0 · c3853f9`, `Schema 0`, Diagnostica 65 righe e **0 gravi**, vista
+live di LIRF_TWR con 46 SID, cinque tendine e sei intestazioni che ordinano, Ricerca «LIRF» 25 documenti.
 
 MINOR **senza migrazioni**, misurata dalla **1.78.0** (`59e7243`) che gira. Timbro **`1.79.0 · c3853f9`**. Il committente: «vai».
 - **S139** (`fix/sid-vista-rapida` @ `274e1eb7`, CI run 51127760528): nella vista rapida (vista live e pannello della

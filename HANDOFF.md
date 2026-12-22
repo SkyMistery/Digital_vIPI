@@ -6,10 +6,10 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026, sera
 >
-> **📦 Pronta da caricare: 1.79.0** (§A173, timbro `1.79.0 · c3853f9`, 11 file, zip `14274b1d…`, MINOR senza
+> **✅ Online: 1.79.0** (`Schema 0`; `/vsop/health` di nuovo **Healthy**, zero righe gravi in Diagnostica; CSS `51dd16ae`;
+> **in `main` non resta codice fuori pacchetto**) (§A173, timbro `1.79.0 · c3853f9`, 11 file, zip `14274b1d…`, MINOR senza
 > migrazioni, misurata dalla 1.78.0): Sito S139, filtri e ordine delle SID nella vista rapida; S140, via gli avvisi falsi
-> «Trasferimento senza ripiego» fra ACC diversi (dopo il carico `/vsop/health` deve tornare Healthy). Online è la
-> **1.78.0** finché il committente non carica. ⚠️ Aperto: SDK 10.0.402.
+> «Trasferimento senza ripiego» fra ACC diversi. ⚠️ Aperto: SDK 10.0.402.
 >
 > ## ▶ Il punto — 22 dicembre 2026
 >
