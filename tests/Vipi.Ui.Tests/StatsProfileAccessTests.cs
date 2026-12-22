@@ -144,6 +144,7 @@ public class StatsProfileAccessTests : TestContext
     private IRenderedComponent<StatsHome> Render(bool staff, int? vidGuardato, IAtcStatsQueries archivio,
                                                  int io = 704798)
     {
+        JSInterop.SetupVoid("vipiWireCollapse").SetVoidResult();   // lo chiede ogni sezione (StatsSezione)
         Services.AddSingleton<IStringLocalizer<SharedResource>>(new KeyLocalizer());
         Services.AddSingleton<Vipi.Ui.StringheDelSito>();
         Services.AddSingleton<IAtcStatsQueries>(archivio);
@@ -310,6 +311,19 @@ public class StatsProfileAccessTests : TestContext
             cut.FindAll(".sx-posti a.k").Select(x => x.GetAttribute("href")!).ToArray());
     }
 
+    /// <summary>S142 (committente, 22 dicembre 2026): ogni sezione si chiude dal titolo e nasce aperta.</summary>
+    [Fact]
+    public void Le_sezioni_si_chiudono_dal_titolo()
+    {
+        var cut = Render(staff: false, vidGuardato: null, new ArchivioVuoto { Sessioni = 1 });
+
+        var sezioni = cut.FindAll("details.sx-fold");
+        Assert.Equal(new[] { "mesi", "dove", "griglia", "aeroporti", "aerei", "turni" },
+            sezioni.Select(s => s.GetAttribute("data-persist")!["stats-io-".Length..]));
+        Assert.All(sezioni, s => Assert.True(s.HasAttribute("open")));
+        Assert.Empty(cut.FindAll("details.sx-fold > summary :is(a, button, input, label)"));
+    }
+
     // ------------------------------------------------------------------ il dettaglio di un turno (U-116)
 
     /// <summary>Un solo turno, del controllore 555003: basta alla pagina di dettaglio.</summary>
@@ -341,6 +355,7 @@ public class StatsProfileAccessTests : TestContext
 
     private IRenderedComponent<StatsSessionPage> RenderTurno(bool staff, int io)
     {
+        JSInterop.SetupVoid("vipiWireCollapse").SetVoidResult();   // lo chiede ogni sezione (StatsSezione)
         Services.AddSingleton<IStringLocalizer<SharedResource>>(new KeyLocalizer());
         Services.AddSingleton<Vipi.Ui.StringheDelSito>();
         Services.AddSingleton<IAtcStatsQueries>(new UnTurno());

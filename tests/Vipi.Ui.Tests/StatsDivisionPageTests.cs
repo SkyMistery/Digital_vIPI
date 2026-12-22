@@ -167,6 +167,7 @@ public class StatsDivisionPageTests : TestContext
     private IRenderedComponent<StatsDivisionPage> Render(
         bool staff, bool classificaPubblica, IAirportCoverageQueries aeroporti, string? gruppo = null)
     {
+        JSInterop.SetupVoid("vipiWireCollapse").SetVoidResult();   // lo chiede ogni sezione (StatsSezione)
         Services.AddSingleton<IStringLocalizer<SharedResource>>(new KeyLocalizer());
         Services.AddSingleton<Vipi.Ui.StringheDelSito>();
         Services.AddSingleton<IAtcStatsQueries>(_archivio);
@@ -200,6 +201,24 @@ public class StatsDivisionPageTests : TestContext
         // 100 su 400 = 25%, e il totale 100 su 450 = 22%.
         Assert.Contains("100 · 25%", cut.Markup);
         Assert.Contains("100 · 22%", cut.Markup);
+    }
+
+    /// <summary>
+    /// S142 (committente, 22 dicembre 2026): ogni sezione si chiude dal titolo. Nascono aperte, ognuna si ricorda con
+    /// un nome suo, e nella testata non ci sono comandi: dentro un summary un clic chiuderebbe la sezione.
+    /// </summary>
+    [Fact]
+    public void Le_sezioni_si_chiudono_dal_titolo_e_la_testata_non_ha_comandi()
+    {
+        var cut = Render(staff: true, classificaPubblica: false, new AeroportiFinti());
+
+        var sezioni = cut.FindAll("details.sx-fold");
+        Assert.Equal(
+            new[] { "aeroporti", "mesi", "tipi", "copertura", "classifica", "mese", "postazioni", "strumenti" },
+            sezioni.Select(s => s.GetAttribute("data-persist")!["stats-div-".Length..]));
+        Assert.All(sezioni, s => Assert.True(s.HasAttribute("open")));
+        Assert.Empty(cut.FindAll("details.sx-fold > summary :is(a, button, input, label)"));
+        Assert.Single(cut.FindAll("details#mese"));
     }
 
     /// <summary>

@@ -3150,6 +3150,32 @@
   - **Da quando**: non accertato. Il registro non ha modifiche di gerarchia dopo il 10 ottobre; restano gli accordi o le
     forme dei settori lette da IVAO.
   - Codice comune `Vipi.Application` (`ConsistencyReportService`). Niente migrazione, niente `deploy/`. Test: Application +2.
+- 🟢 **S141** (22-dic, committente in chat: sull'AWOS «quando si clicca sulla freccia questa ruota, se corrisponde alla pista
+  in uso è verde, altrimenti è giallo. Ora servono tre click»). Ramo `fix/awos-freccia`, da `main` @ `0ee33b31`.
+  - Il clic girava fra tre stati (automatica, testata sinistra, testata destra): uno dei tre cambiava il colore e non la
+    direzione. Ora sono due, e ogni clic ruota la freccia.
+  - Verde è la direzione della pista in uso, giallo l'altra. Girata a mano e poi raggiunta dalla pista in uso, la freccia
+    torna automatica da sola e «manual» sparisce dalla riga.
+  - Arrivi e partenze su testate opposte: il verde segue le partenze, come prima. Nessuna pista in uso sulla striscia:
+    grigia, un clic la gira in giallo, il secondo la riporta grigia.
+  - Solo `Vipi.Ui` (`vipi-awos.js`): niente migrazione, niente `deploy/`, niente codice comune. Test: Ui +1, un presidio
+    sul sorgente (il JavaScript qui non lo esegue nessun test).
+  - Provato su DB nuovo, LIRF col METAR vero (07 in uso, 16R/34L no): quattro clic per striscia e una rilettura uguale;
+    25 in uso, testate opposte e cambio di pista cambiando la risposta dell'API nella pagina. Non visti: ATIS vero, telefono.
+- 🟢 **S142** (22-dic, committente in chat: «nelle varie pagine delle statistiche atc, dai la possibilità di collassare le
+  varie sezioni?»). Ramo `fix/statistiche-richiudibili`, costruito sopra `fix/awos-freccia` (S141).
+  - Ogni sezione si chiude e si riapre dal titolo: sette nella pagina personale (anche di un altro), otto nella divisione,
+    due nel dettaglio del turno. Nascono aperte e il browser ricorda la scelta. Restano fisse la testata con i numeri e i
+    filtri; archivio ATC e accessi hanno una tabella sola e non cambiano.
+  - Un componente solo, `StatsSezione` (`<details>` nativo). Nella testata niente comandi: la ricerca per VID e i tasti del
+    mese sono scesi nel corpo, perché dentro un `<summary>` un clic chiuderebbe la sezione.
+  - **Difetto trovato a schermo, nello script comune** (`vipi-ui.js`, `wireCollapse`): cambiando periodo la navigazione
+    enhanced rimetteva l'`open` del server e salvava «aperta» sopra la scelta. Vale per ogni `data-persist` su pagina
+    statica: ora all'arrivo si rimette lo stato ricordato. Non a ogni tick della vista live, dove annullerebbe un clic.
+  - Solo `Vipi.Ui`: niente migrazione, niente `deploy/`, niente codice comune. Riga nella Guida. Test: Ui +2.
+  - Provato su DB nuovo: chiudere, cambiare periodo, ricaricare, i tasti dentro le sezioni; scuro 1280 px, chiaro 375 px.
+    In locale l'host risponde `blazor-enhanced-nav: Allow` (maiuscolo) dalla seconda richiesta e Blazor ricarica la pagina
+    intera: per provare l'enhanced l'intestazione è stata corretta nella pagina. In produzione è `allow`. Non vista: la stampa.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

@@ -751,6 +751,23 @@
 :where(.vipi-root) .sx-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin:16px 0}
 :where(.vipi-root) .sx-row.half{grid-template-columns:repeat(2,minmax(0,1fr))}
 :where(.vipi-root) .sx-block{margin:16px 0}
+/* Le sezioni che si aprono e si chiudono (S142, StatsSezione). Lo spazio sotto la testata sta nel corpo e non in un
+   `gap`, o resterebbe anche a sezione chiusa; accanto a una aperta, quella chiusa non si stira.
+   La regola su ::details-content sta da sé: chi non conosce il selettore butta la regola intera. */
+:where(.vipi-root) .sx-card.sx-fold{gap:0}
+:where(.vipi-root) .sx-row>.sx-fold:not([open]){align-self:start}
+:where(.vipi-root) .sx-fold>.sx-fold-h{display:flex;align-items:flex-start;gap:8px;cursor:pointer;list-style:none}
+:where(.vipi-root) .sx-fold>.sx-fold-h::-webkit-details-marker{display:none}
+:where(.vipi-root) .sx-fold>.sx-fold-h>.sx-head{flex:1;min-width:0}
+:where(.vipi-root) .sx-fold>.sx-fold-h .cb-chev{flex:none;color:var(--brand-ink);font-size:15px;line-height:1;padding:4px;margin-left:-4px;transition:transform .18s;border-radius:6px}
+:where(.vipi-root) .sx-fold>.sx-fold-h:hover .cb-chev{background:var(--tint-atmos)}
+:where(.vipi-root) .sx-fold[open]>.sx-fold-h .cb-chev{transform:rotate(90deg)}
+:where(.vipi-root) .sx-corpo{display:flex;flex-direction:column;gap:12px;padding-top:12px;flex:1 1 auto;min-width:0}
+:where(.vipi-root) .sx-card.sx-fold[open]::details-content{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0}
+:where(.vipi-root) .sx-nuda{margin:26px 0 0}
+:where(.vipi-root) .sx-nuda>.sx-corpo{display:block;padding-top:10px}
+:where(.vipi-root) .sx-nuda>.sx-fold-h{align-items:center}
+:where(.vipi-root) .sx-nuda>.sx-fold-h h2{margin:0}
 :where(.vipi-root) .sx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
 :where(.vipi-root) .sx-top .stat-chips{margin:0}
 /* Identità: chi è, e le due cose che valgono più di un numero — posizione e costanza. */
@@ -792,7 +809,7 @@
 :where(.vipi-root) .sx-card details[open]>summary{margin-bottom:10px}
 :where(.vipi-root) .sx-card .cov-wrap{margin:0}
 /* Il grafico dei mesi riempie il suo riquadro: accanto a «Dove controlli», più alto, restava un vuoto sotto. */
-:where(.vipi-root) .sx-card>.bars{flex:1 1 auto;height:auto;min-height:190px}
+:where(.vipi-root) .sx-corpo>.bars{flex:1 1 auto;height:auto;min-height:190px}
 :where(.vipi-root) .sx-name a{color:inherit}
 :where(.vipi-root) .cov-tot{text-align:right;padding-left:10px;font-weight:600;color:var(--ink);white-space:nowrap}
 :where(.vipi-root) .sx-foot{display:flex;align-items:flex-start;gap:12px 16px;flex-wrap:wrap}

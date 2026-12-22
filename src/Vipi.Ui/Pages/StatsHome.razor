@@ -147,15 +147,10 @@
             <p class="muted sx-note">@L["Stats_FlightsVsMovements"]</p>
 
             <div class="sx-row">
-                <section class="sx-card">
-                    <div class="sx-head">
-                        <h2 class="sx-h">@L["Stats_MonthChart"]</h2>
-                        <span class="muted">@L["Stats_MonthHover"]</span>
-                    </div>
+                <StatsSezione Chiave="io-mesi" Titolo="@L["Stats_MonthChart"].Value" Nota="@L["Stats_MonthHover"].Value">
                     <StatsBars Barre="_barreMesi" Titolo="@L["Stats_MonthChart"].Value" />
-                </section>
-                <section class="sx-card">
-                    <h2 class="sx-h">@(_altrui ? L["Stats_WhereOther"] : L["Stats_Where"])</h2>
+                </StatsSezione>
+                <StatsSezione Chiave="io-dove" Titolo="@((_altrui ? L["Stats_WhereOther"] : L["Stats_Where"]).Value)">
                     @* La ripartizione per tipo: una barra sola al posto della ciambella, sul tempo di TUTTE le
                        postazioni — con la lista tagliata le quote sarebbero delle prime venti, non del tempo. *@
                     <div class="sx-split" role="img" aria-label="@L["Stats_PositionShare"]">
@@ -198,18 +193,15 @@
                             </ul>
                         </details>
                     }
-                </section>
+                </StatsSezione>
             </div>
 
             @* I posti nelle classifiche di ogni tipo e postazione (committente, 22 dicembre 2026). Come il posto in
                testata si vedono anche a classifica spenta: dicono dove sta il soggetto e niente degli altri. *@
             @if (_posti.ByPosition.Count > 0)
             {
-                <section class="sx-card sx-block sx-posti">
-                    <div class="sx-head">
-                        <h2 class="sx-h">@(_altrui ? L["Stats_PlacementsOther"] : L["Stats_Placements"])</h2>
-                        <span class="muted">@L["Stats_PlacementsHint"]</span>
-                    </div>
+                <StatsSezione Chiave="io-posti" Classe="sx-block sx-posti" Nota="@L["Stats_PlacementsHint"].Value"
+                              Titolo="@((_altrui ? L["Stats_PlacementsOther"] : L["Stats_Placements"]).Value)">
                     <div class="sx-cols">
                         <div>
                             <div class="sx-sub">@L["Stats_PlacementsByType"]</div>
@@ -227,24 +219,16 @@
                             }
                         </div>
                     </div>
-                </section>
+                </StatsSezione>
             }
 
             @* ⚠️ La griglia ora × giorno era stata tolta di qui il 25 agosto 2026 (illeggibile con i numeri dentro) e
                sostituita dai due grafici «a che ora» e «che giorno». Il 30 settembre il committente l'ha riportata:
                senza numeri nelle caselle, con le ore di ogni giorno a destra. La frase in testa resta il riassunto. *@
-            <section class="sx-card sx-block">
-                <div class="sx-head">
-                    <h2 class="sx-h">@_titoloGriglia</h2>
-                    @if (_profilo.HasPeak)
-                    {
-                        <span class="muted">
-                            @(_altrui
-                                ? L["Stats_TypicalOther", _profilo.PeakFromHour, _profilo.PeakToHour, _nomeGiornoPieno]
-                                : L["Stats_TypicalYou", _profilo.PeakFromHour, _profilo.PeakToHour, _nomeGiornoPieno])
-                        </span>
-                    }
-                </div>
+            <StatsSezione Chiave="io-griglia" Classe="sx-block" Titolo="@_titoloGriglia"
+                          Nota="@(!_profilo.HasPeak ? null : (_altrui
+                              ? L["Stats_TypicalOther", _profilo.PeakFromHour, _profilo.PeakToHour, _nomeGiornoPieno]
+                              : L["Stats_TypicalYou", _profilo.PeakFromHour, _profilo.PeakToHour, _nomeGiornoPieno]).Value)">
                 <CoverageHeatmap Celle="_griglia" Copertura="false" Numeri="false" Titolo="@_titoloGriglia"
                                  Totali="_oreGiorno" TitoloTotali="@L["Stats_DayTotal"].Value" />
                 <div class="cov-legend">
@@ -252,13 +236,12 @@
                     <i class="cov-q1"></i><i class="cov-q2"></i><i class="cov-q3"></i><i class="cov-q4"></i>
                     <span>@L["Stats_HeatMore"]</span>
                 </div>
-            </section>
+            </StatsSezione>
 
             @* ⚠️ Le due domande sugli aeroporti sono OPPOSTE e stanno nello stesso riquadro, una sopra l'altra con la
                loro spiegazione: i campi che si coprivano, e quelli che passano davanti. *@
             <div class="sx-row half">
-                <section class="sx-card">
-                    <h2 class="sx-h">@L["Stats_AirportsCard"]</h2>
+                <StatsSezione Chiave="io-aeroporti" Titolo="@L["Stats_AirportsCard"].Value">
                     <div class="sx-sub">@L["Stats_ManagedAirports"]</div>
                     <p class="muted">@L["Stats_ManagedAirportsHint"]</p>
                     @if (_aeroportiGestiti.Count == 0)
@@ -286,9 +269,8 @@
                             <span title="@L["Stats_FlightsMov", r.Sessions, r.Movements]">@r.Key @r.Sessions · @r.Movements</span>
                         }
                     </div>
-                </section>
-                <section class="sx-card">
-                    <h2 class="sx-h">@L["Stats_TopAircraft"]</h2>
+                </StatsSezione>
+                <StatsSezione Chiave="io-aerei" Titolo="@L["Stats_TopAircraft"].Value">
                     <ul class="sx-list">
                         @foreach (var r in _tipi)
                         {
@@ -299,17 +281,14 @@
                             </li>
                         }
                     </ul>
-                </section>
+                </StatsSezione>
             </div>
 
             @* ⚠️ Un TURNO per riga, non una connessione: sul dato vero il 38% delle connessioni sono spezzoni di una
                caduta di linea. Gli ultimi dieci in vista, gli altri sotto «Mostra tutti»: prima erano oltre cento
                righe aperte in fondo alla pagina. *@
-            <section class="sx-card sx-block">
-                <div class="sx-head">
-                    <h2 class="sx-h">@L["Stats_LastShifts"]</h2>
-                    <span class="muted">@L["Stats_ShiftsInPeriod", _totali.Shifts]</span>
-                </div>
+            <StatsSezione Chiave="io-turni" Classe="sx-block" Titolo="@L["Stats_LastShifts"].Value"
+                          Nota="@L["Stats_ShiftsInPeriod", _totali.Shifts].Value">
                 @TabellaTurni(_turni.Take(10))
                 @if (_turni.Count > 10)
                 {
@@ -318,7 +297,7 @@
                         @TabellaTurni(_turni.Skip(10))
                     </details>
                 }
-            </section>
+            </StatsSezione>
         }
     }
 

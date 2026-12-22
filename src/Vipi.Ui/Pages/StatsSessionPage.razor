@@ -79,12 +79,13 @@
         }
         else
         {
-            <h2 class="h-sect">@L["Stats_Timeline"]</h2>
+            <StatsSezione Chiave="turno-striscia" Carta="false" ClasseTitolo="h-sect" Titolo="@L["Stats_Timeline"].Value">
             <SessionTimeline Voli="_dettaglio.Traffic" Inizio="s.StartUtc"
                              Fine="@(s.EndUtc ?? s.StartUtc.AddSeconds(s.DurationSeconds))"
                              CambiPista="_dettaglio.Runways" />
+            </StatsSezione>
 
-            <h2 class="h-sect">@L["Stats_HandledTraffic"]</h2>
+            <StatsSezione Chiave="turno-traffico" Carta="false" ClasseTitolo="h-sect" Titolo="@L["Stats_HandledTraffic"].Value">
             <StatsChipBar Voci="_filtri" Titolo="@L["Stats_HandledTraffic"].Value" />
 
             @if (_visibili.Count == 0)
@@ -134,6 +135,7 @@
                     @L["Stats_Showing", _visibili.Count, _dettaglio.Traffic.Count]
                 </p>
             }
+            </StatsSezione>
         }
 
         @if (_dettaglio.Runways.Count > 1)
