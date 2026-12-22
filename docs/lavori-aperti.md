@@ -43,7 +43,7 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 📦 A172 — 1.78.0 PRONTA DA CARICARE: via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
+### 🔨 A172 — 1.78.0 IN RIFACIMENTO: via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
 
 MINOR con **una migrazione distruttiva** — 🔴 **non si torna indietro con le rinomine** —, misurata dalla **1.77.0**
 (`5135ae6`) che gira. Timbro **`1.78.0 · 192fd83`**. Fusi su richiesta del committente («Fondi S135 e S136»); CI di `main`
@@ -55,6 +55,10 @@ verde sulla fusione (`e8b254e1`, run 51105170331). Online resta la 1.77.0 finch�
 - **S136** (`fix/statistiche-filtri` @ `e77d5daf`, CI run 51098405565): nelle statistiche della divisione filtri per
   tipo, postazione, aeroporto o ACC, ordine della classifica, il primo di ogni postazione, la classifica del mese; «Le
   tue posizioni» nella pagina personale. Niente migrazione. Carta `2026-09-30-statistiche-nuova-grafica.md` §5.
+- **S137 e S138** (`fix/sid-ordine` @ `83d192db`, CI run 51112027208, fusi senza conflitti a pacchetto già pronto: il
+  committente li vuole nella 1.78.0, «Fondi e rifai»): la tabella SID/STAR dei documenti d'aeroporto con ricerca, filtri
+  per colonna e ordine dalle intestazioni; corretta una sezione STAR che si apriva vuota. Solo `Vipi.Ui`.
+  🔴 Il primo zip (`84d4e143…`, timbro `192fd83`) non è mai stato caricato e NON si carica.
 - Codice comune: `Vipi.Application`, `Vipi.Domain`. Conflitti solo in `docs/filoni/sito.md` (tenute le due voci) e nel
   conteggio di Infrastructure (2254, misurato). Build Release 0 avvisi, 18 riepiloghi `Passed!`, conteggi identici
   all'atteso (App 3485, Infra 2254, Ui 2156, E2E 510).

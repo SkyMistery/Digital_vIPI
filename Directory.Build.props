@@ -1539,7 +1539,8 @@
       le colonne delle note dei minimi LVP e delle regole piste (TogliNoteDelloScalo: due DropColumn) e il codice
       rimasto, compresi i due traslochi della 1.71.0; S136, nelle statistiche ATC della divisione i filtri per tipo,
       postazione, aeroporto o ACC, l'ordine della classifica, il primo di ogni postazione e la classifica del mese, e
-      «Le tue posizioni» nella pagina personale. ⚠️ Prima del carico: copia del database e le due domande della carta
+      «Le tue posizioni» nella pagina personale; S137 e S138, la tabella SID/STAR dei documenti d'aeroporto con ricerca,
+      filtri per colonna e ordine dalle intestazioni. ⚠️ Prima del carico: copia del database e le due domande della carta
       via-le-note §5, che non devono dare righe. NON si torna alla 1.77.0 con le rinomine: serve la copia. Tocca
       Vipi.Domain, Vipi.Application, Vipi.Infrastructure, Vipi.Infrastructure.MySqlMigrations, Vipi.Hosting, Vipi.Ui
       (+ frasi IT/EN, vipi-theme.css) e Vipi.Host per il timbro. Dettaglio: LEGGIMI-PACCHETTO-1.78.0.md, §A172.

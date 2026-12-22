@@ -6,7 +6,8 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026
 >
-> **📦 Pronta da caricare: 1.78.0** (§A172, timbro `1.78.0 · 192fd83`, 19 file, zip `84d4e143…`, MINOR con una
+> **🔨 1.78.0 IN RIFACIMENTO** con S137 e S138 (tabella SID/STAR): 🔴 lo zip `84d4e143…` NON si carica. Com'era il primo
+> giro: (§A172, timbro `1.78.0 · 192fd83`, 19 file, zip `84d4e143…`, MINOR con una
 > migrazione **DISTRUTTIVA**, misurata dalla 1.77.0): Sito S135, via le colonne delle note di LVP e regole piste
 > (`TogliNoteDelloScalo`), e S136, filtri, posizioni e classifica del mese nelle statistiche ATC. Online è la **1.77.0**
 > finché il committente non carica. 🔴 Prima del carico, in produzione: copia del database e le due domande del foglio,
