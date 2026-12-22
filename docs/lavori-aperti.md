@@ -43,9 +43,10 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 🔨 A174 — 1.80.0 in preparazione: la freccia del vAWOS (S141), le statistiche ATC a sezioni richiudibili (S142) (22 dicembre 2026)
+### 📦 A174 — 1.80.0 PRONTA DA CARICARE: la freccia del vAWOS (S141), le statistiche ATC a sezioni richiudibili (S142) (22 dicembre 2026)
 
-MINOR **senza migrazioni**, sopra la **1.79.0** (`c3853f9`) che gira. Il committente: «Fondi e prepara».
+MINOR **senza migrazioni**, misurata dalla **1.79.0** (`c3853f9`) che gira. Timbro **`1.80.0 · 5925321`**. Il committente:
+«Fondi e prepara», poi «Vai avanti» per S143.
 - **S141** (`fix/awos-freccia` @ `10331070`): nel vAWOS ogni clic ruota la freccia della striscia, verde se è la direzione
   della pista in uso, gialla se è l'altra, grigia senza pista in uso. Prima il giro era a tre clic.
 - **S142** (`fix/statistiche-richiudibili` @ `190743f1`, CI run 51156402971, contiene S141): nelle statistiche ATC ogni
@@ -55,6 +56,20 @@ MINOR **senza migrazioni**, sopra la **1.79.0** (`c3853f9`) che gira. Il committ
   capo. Regressione di S142 trovata dal Master provando il primo publish (`c90ecbee`, mai impacchettato): con l'avviso del
   consolidamento la pagina di divisione a 375 px era larga 546.
 - S141 e S142 fusi insieme, S143 dopo; nessun conflitto. Solo `Vipi.Ui`, nessun codice comune.
+
+**14 file** (`solo-14-file-1.80.0`): `Vipi.Ui` e `Vipi.Host` (dll + pdb), `vipi-awos.js`, `vipi-theme.css`, `vipi-ui.js`
+(+ `.br`, `.gz`) con `endpoints.json`. Confrontati col publish della **1.79.0** (`publish_old/20261222c`): 482 file, 29 con
+impronta diversa, nessuno nuovo né sparito; fuori gli altri assiemi (sorgente invariato, solo MVID, nessuna `const`) ed
+`en/Vipi.Ui.resources.dll` (nessun `.resx` cambiato). CSS `vipi-theme.css?v=fa5f77cc`, `vipi-ui.js?v=2102aeb6`. Sha256
+dello zip `241244ba37a4bc7e8e7cdfe7972e52aae2e620242074c0e4f6141724d41b61a4`.
+Build Release 0 avvisi; `dotnet test` 18 riepiloghi `Passed!`, conteggi identici (Ui 2174). Prova sul publish win-x64, su
+una copia del database di sviluppo (col permesso del committente, cancellata): statistiche della divisione (8 sezioni) e
+personali (7), scelta che resta dopo il cambio di periodo con navigazione enhanced e dopo un ricarico, stampa con le
+sezioni riaperte, 375 px in italiano e in inglese con l'avviso in vista; vAWOS di LIBD, quattro clic e uno da telefono;
+vista live di LIBD_TWR, riquadri ricordati da telefono e da schermo e fermi durante il feed; `pacchetto-verifica.js` 11
+controlli verdi. Non visto: un ATIS vero. Foglio `deploy/atc-ivao/LEGGIMI-PACCHETTO-1.80.0.md`.
+
+▶ **Dopo il carico** (committente): `/vsop/health` ancora Healthy, le sezioni e la freccia. Rollback: le rinomine.
 
 ### ✅ A173 — 1.79.0 ONLINE: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
 

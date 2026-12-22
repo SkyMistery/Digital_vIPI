@@ -6,8 +6,10 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026, notte
 >
-> **🔨 1.80.0 in preparazione** (§A174, MINOR senza migrazioni): Sito S141, la freccia del vAWOS ruota a ogni clic; S142,
-> le sezioni delle statistiche ATC si chiudono dal titolo. Online è la **1.79.0**.
+> **📦 Pronta da caricare: 1.80.0** (§A174, timbro `1.80.0 · 5925321`, 14 file, zip `241244ba…`, MINOR senza
+> migrazioni, misurata dalla 1.79.0): Sito S141, la freccia del vAWOS ruota a ogni clic; S142, le sezioni delle
+> statistiche ATC si chiudono dal titolo; S143, le etichette dei titoli vanno a capo da telefono. Online è la **1.79.0**
+> finché il committente non carica. ⚠️ Aperto: SDK 10.0.402.
 >
 > ## ▶ Il punto — 22 dicembre 2026, sera
 >
