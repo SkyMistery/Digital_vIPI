@@ -3102,6 +3102,18 @@
     postazione e ordine della pagina, non il periodo (`MonthRanking`).
   - Test: Infrastructure +7, Ui +14. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
     375 px. Non visti: dati veri, la tendina dei suggerimenti aperta.
+- 🟢 **S137** (22-dic, committente in chat: «mi metti la possibilità di filtrare i campi sid nelle vIPI dei vari
+  aeroporti?»). Ramo `fix/sid-filtri`, da `main` @ `e8b254e1`.
+  - Sopra la tabella SID del documento pubblico: ricerca (punto, codice, nome completo o transition, la stessa regola
+    della vista rapida) e una tendina per FIX, Transition, Type, Cat. e WTC. I filtri si sommano fra loro e con la pista,
+    che ha ora anche «Tutte». Vale anche per le STAR e per i documenti militari: il componente è lo stesso (`AirportSids`).
+  - 🔴 In Cat. e WTC «—» vuol dire «per tutte»: filtrando per categoria C la riga senza categoria **resta**, come già
+    quella senza pista. Regola in `FiltroProcedure`, pura.
+  - Una tendina c'è solo se nella colonna c'è da scegliere, e si decide su tutte le righe, non su quelle filtrate. I
+    filtri sono una scelta di lettura: non si salvano, non stanno nell'indirizzo e non si stampano i comandi.
+  - Solo `Vipi.Ui`: niente migrazione, niente `deploy/`, niente codice comune.
+  - Test: Ui +5. Provato a schermo su DB nuovo con 23 SID inventate: filtri combinati, ricerca e cancellazione, scuro
+    1280 px, chiaro 375 px. Non visti: dati veri, STAR, un documento militare, la stampa.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

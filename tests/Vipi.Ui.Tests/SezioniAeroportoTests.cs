@@ -355,7 +355,7 @@ public class SezioniAeroportoTests : TestContext
         Assert.Empty(cut.FindAll(".cfg-btn"));
 
         var due = RenderComponent<AirportSids>(p => p.Add(x => x.View, Sid()));
-        Assert.Equal(2, due.FindAll(".cfg-btn").Count);
+        Assert.Equal(3, due.FindAll(".cfg-btn").Count);     // «tutte» e le due piste
     }
 
     [Fact]
@@ -393,6 +393,87 @@ public class SezioniAeroportoTests : TestContext
 
         Assert.Contains("ELKAP 3B", cut.Markup);
         Assert.DoesNotContain("ALAXI 5A", cut.Markup);
+    }
+
+    // ---- I filtri per colonna (committente, 22 dicembre 2026) ---------------------------------------------
+
+    private static AirportSidView SidDaFiltrare() => new(new[]
+    {
+        new AirportSidRowView("16L", "ALAXI", "ALAX7G", "—", "5000", "RNAV", "A, B, C", "L, M", "—"),
+        new AirportSidRowView("34R", "ALAXI", "ALAX3B", "BOL", "5000", "CONV", "D, E", "H", "—"),
+        new AirportSidRowView("34R", "ELKAP", "ELKA1X", "—", "5000", "RNAV", "—", "—", "—"),
+    });
+
+    private static string[] Codici(IRenderedComponent<AirportSids> cut) =>
+        cut.FindAll("tbody td.col-sid").Select(x => x.TextContent).ToArray();
+
+    private static AngleSharp.Dom.IElement Tendina(IRenderedComponent<AirportSids> cut, string nome) =>
+        cut.FindAll(".sid-tend").Single(x => x.QuerySelector("span")!.TextContent == nome).QuerySelector("select")!;
+
+    [Fact]
+    public void Si_filtra_per_ogni_colonna_e_i_filtri_si_sommano()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, SidDaFiltrare()));
+
+        Tendina(cut, "FIX").Change("ALAXI");
+        Assert.Equal(new[] { "ALAX7G", "ALAX3B" }, Codici(cut));
+        Tendina(cut, "Type").Change("CONV");
+        Assert.Equal(new[] { "ALAX3B" }, Codici(cut));
+
+        cut.Find(".sid-find-x").Click();
+        Assert.Equal(3, Codici(cut).Length);
+        Assert.Empty(cut.FindAll(".sid-find-x"));
+    }
+
+    /// <summary>⚠️ «—» in Cat. e WTC vuol dire «per tutte»: filtrando per categoria la riga deve restare.</summary>
+    [Fact]
+    public void Una_SID_senza_categoria_vale_per_tutte_le_categorie()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, SidDaFiltrare()));
+
+        Assert.Equal(new[] { "", "A", "B", "C", "D", "E" }, Tendina(cut, "Cat.").QuerySelectorAll("option").Select(o => o.GetAttribute("value")));
+        Tendina(cut, "Cat.").Change("C");
+        Assert.Equal(new[] { "ALAX7G", "ELKA1X" }, Codici(cut));
+        Tendina(cut, "WTC").Change("H");
+        Assert.Equal(new[] { "ELKA1X" }, Codici(cut));
+    }
+
+    [Fact]
+    public void La_ricerca_trova_il_nome_completo_e_senza_risultati_lo_dice()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, SidDaFiltrare()));
+
+        cut.Find(".sid-find input").Input("alaxi 7g");
+        Assert.Equal(new[] { "ALAX7G" }, Codici(cut));
+        cut.Find(".sid-find input").Input("zzz");
+        Assert.Empty(cut.FindAll("table"));
+        Assert.Contains("Airport_ProcNone", cut.Markup);
+    }
+
+    /// <summary>Le tendine offrono i valori della pista scelta, ma una scelta già fatta non sparisce cambiando pista.</summary>
+    [Fact]
+    public void Tutte_le_piste_e_la_scelta_che_resta()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, SidDaFiltrare()).Add(x => x.InitialRunway, "34R"));
+
+        Tendina(cut, "FIX").Change("ELKAP");
+        cut.FindAll(".cfg-btn").Single(b => b.TextContent.Contains("16L")).Click();
+        Assert.Contains("Airport_ProcNone", cut.Markup);
+        Assert.Equal(new[] { "", "ELKAP", "ALAXI" }, Tendina(cut, "FIX").QuerySelectorAll("option").Select(o => o.GetAttribute("value")));
+
+        cut.FindAll(".cfg-btn").First().Click();
+        Assert.Equal(new[] { "ELKA1X" }, Codici(cut));
+    }
+
+    /// <summary>Una colonna con un valore solo non ha niente da scegliere, e una tabella di una riga nemmeno.</summary>
+    [Fact]
+    public void Le_tendine_ci_sono_solo_dove_c_e_da_scegliere()
+    {
+        var cut = RenderComponent<AirportSids>(p => p.Add(x => x.View, Sid()));
+        Assert.Equal(new[] { "FIX", "Type" }, cut.FindAll(".sid-tend span").Select(x => x.TextContent));
+
+        var una = RenderComponent<AirportSids>(p => p.Add(x => x.View, new AirportSidView(new[] { Sid().Rows[0] })));
+        Assert.Empty(una.FindAll(".sid-filtri"));
     }
 
     [Fact]

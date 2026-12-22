@@ -441,6 +441,12 @@
        l'etichetta per esteso la terrebbe larga il doppio, a scapito di Condition. RWY è l'abbreviazione
        ICAO, uguale nelle due lingue. -->
   <data name="Airport_RunwayAbbr" xml:space="preserve"><value>RWY</value></data>
+  <data name="Airport_AllRunways" xml:space="preserve"><value>Tutte</value></data>
+  <data name="Airport_ProcFilters" xml:space="preserve"><value>Filtri della tabella</value></data>
+  <data name="Airport_ProcSearch" xml:space="preserve"><value>Cerca un punto o una {0}…</value></data>
+  <data name="Airport_FilterAny" xml:space="preserve"><value>tutti</value></data>
+  <data name="Airport_ProcCount" xml:space="preserve"><value>{0} su {1}</value></data>
+  <data name="Airport_ProcNone" xml:space="preserve"><value>Nessuna {0} con questi filtri.</value></data>
   <data name="Airport_Use" xml:space="preserve"><value>Uso</value></data>
   <data name="Airport_LengthM" xml:space="preserve"><value>Lung. (m)</value></data>
   <data name="Airport_RwyLegend" xml:space="preserve"><value>In &lt;span class="rwy-key arr"&gt;verde gli arrivi&lt;/span&gt; e &lt;span class="rwy-key dep"&gt;blu le partenze&lt;/span&gt; consigliati</value></data>
