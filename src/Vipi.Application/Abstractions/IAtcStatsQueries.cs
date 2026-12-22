@@ -41,6 +41,18 @@ public sealed record StatsRank(int Position, int Total)
     public int TopPercent => Position <= 0 || Total <= 0 ? 0 : (int)Math.Ceiling(Position * 100.0 / Total);
 }
 
+/// <summary>Il posto di una persona in una classifica ristretta, e le ore che ce lo portano.</summary>
+/// <param name="Key">La postazione (<c>LIRF_TWR</c>) o il tipo (<c>TWR</c>).</param>
+public sealed record StatsPlacement(string Key, StatsRank Rank, long Seconds);
+
+/// <summary>I posti di una persona, per ogni tipo e per ogni postazione su cui ha controllato.</summary>
+public sealed record StatsPlacements(IReadOnlyList<StatsPlacement> ByType, IReadOnlyList<StatsPlacement> ByPosition);
+
+/// <summary>Chi ha più ore su una postazione.</summary>
+/// <param name="Position">Il nominativo di oggi.</param>
+/// <param name="Controllers">Quante persone ci hanno controllato nel periodo.</param>
+public sealed record StatsLeader(string Position, int UserId, long Seconds, int Controllers);
+
 /// <summary>Una configurazione di pista, con l'istante da cui vale.</summary>
 public sealed record StatsRunwayRow(DateTimeOffset FromUtc, string Arrival, string Departure);
 
@@ -60,19 +72,23 @@ public sealed record ControllerRanking(int UserId, int Shifts, long Seconds, int
 /// (<see cref="Vipi.Application.Stats.StatsCounting"/>): sono il 32% delle sessioni italiane vere, entrate e
 /// uscite, e contarle gonfierebbe ogni numero di un terzo. Restano in archivio — servono a ricostruire i
 /// turni — ma non fanno numero, e il filtro sta qui una volta per tutte invece che in ogni pagina.</para>
+///
+/// <para>Dove c'è un <see cref="StatsFilter"/>, i numeri sono quelli delle sole postazioni che ci entrano, col
+/// nominativo di oggi: una postazione rinominata conta anche per le ore fatte col nome vecchio.</para>
 /// </summary>
 public interface IAtcStatsQueries
 {
     /// <param name="userId">VID di cui si vogliono i numeri; <c>null</c> = tutta la divisione.</param>
-    Task<StatsTotals> TotalsAsync(int? userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default);
+    Task<StatsTotals> TotalsAsync(int? userId, DateTimeOffset from, DateTimeOffset to,
+        StatsFilter? filter = null, CancellationToken ct = default);
 
     /// <summary>Ore e movimenti per postazione, dalla più frequentata.</summary>
     Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? userId, DateTimeOffset from, DateTimeOffset to,
-        int limit = 20, CancellationToken ct = default);
+        int limit = 20, StatsFilter? filter = null, CancellationToken ct = default);
 
     /// <summary>Ore e movimenti per mese (<c>yyyy-MM</c>), dal più vecchio.</summary>
     Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? userId, DateTimeOffset from, DateTimeOffset to,
-        CancellationToken ct = default);
+        StatsFilter? filter = null, CancellationToken ct = default);
 
     /// <summary>Le sessioni, dalla più recente.</summary>
     Task<IReadOnlyList<StatsSessionRow>> SessionsAsync(int? userId, DateTimeOffset from, DateTimeOffset to,
@@ -81,9 +97,10 @@ public interface IAtcStatsQueries
     /// <summary>Una sessione col suo traffico; <c>null</c> se non esiste.</summary>
     Task<StatsSessionDetail?> SessionAsync(long sessionId, CancellationToken ct = default);
 
-    /// <summary>Classifica per ore, dalla più alta.</summary>
+    /// <summary>Classifica, dal più alto: per ore, o per quel che dice <paramref name="sort"/>.</summary>
     Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset from, DateTimeOffset to,
-        int limit = 20, CancellationToken ct = default);
+        int limit = 20, StatsFilter? filter = null, StatsSort sort = StatsSort.Hours,
+        CancellationToken ct = default);
 
     /// <summary>
     /// La griglia ora × giorno. <paramref name="userId"/> null = copertura della <b>divisione</b> (quando
@@ -93,7 +110,7 @@ public interface IAtcStatsQueries
     /// tre controllori insieme fanno un'ora coperta, non tre.</para>
     /// </summary>
     Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? userId, DateTimeOffset from, DateTimeOffset to,
-        CancellationToken ct = default);
+        StatsFilter? filter = null, CancellationToken ct = default);
 
     /// <summary>
     /// Gli aeroporti <b>visti</b>: i due capi del piano di volo di ogni traffico gestito, dal più frequente.
@@ -136,7 +153,22 @@ public interface IAtcStatsQueries
     /// mostrare finché lo staff non ha deciso di aprire l'elenco.
     /// </summary>
     Task<StatsRank> RankAsync(int userId, DateTimeOffset from, DateTimeOffset to,
+        StatsFilter? filter = null, StatsSort sort = StatsSort.Hours, CancellationToken ct = default);
+
+    /// <summary>
+    /// Il posto per ore in ogni classifica in cui la persona compare: gli stessi numeri di <see cref="RankAsync"/> col
+    /// filtro di quella postazione o di quel tipo, in una lettura sola. Dal posto relativamente più alto: 3° su 28 viene
+    /// prima di 1° su 1. ⚠️ Come <see cref="RankAsync"/> si legge anche a classifica spenta, e per questo non porta
+    /// niente degli altri: né chi sono, né quante ore hanno.
+    /// </summary>
+    Task<StatsPlacements> PlacementsAsync(int userId, DateTimeOffset from, DateTimeOffset to,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Il primo di ogni postazione, per ore: lo stesso che apre <see cref="TopControllersAsync"/> filtrata su quella.
+    /// ⚠️ Dice chi è e quante ore ha: è classifica, e la legge solo chi la classifica la può vedere.
+    /// </summary>
+    Task<IReadOnlyList<StatsLeader>> LeadersAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default);
 
     /// <summary>
     /// La prima connessione in archivio (di tutti, o di una persona); <c>null</c> se non ce n'è nessuna.

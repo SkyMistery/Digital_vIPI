@@ -3079,6 +3079,29 @@
     regole intatte. A schermo sullo stesso database (LIRQ inventato): editor, regola e minimi modificati e salvati, prova
     delle regole, pubblicazione, pagina di lettura. Non visti: MariaDB (la CI o la consegna), vSOP militare e AoR a
     schermo, una release vera con le note.
+- 🟢 **S136** (22-dic, committente in chat: «nelle statistiche atc, quelle di tutta la divisione, dai la possibilità di
+  filtrare per tipo di postazione […] e per postazione […] Se hai altre idee proponile pure»; approvati anche il filtro
+  per aeroporto o ACC e l'ordine della classifica). Ramo `fix/statistiche-filtri`, da `main` e non da S135, perché possa
+  uscire senza la sua migrazione. Carta `2026-09-30-statistiche-nuova-grafica.md` §5.
+  - Sotto i periodi: chip del tipo (DEL, GND, TWR con AFIS, APP con DEP, CTR, FSS) e un campo solo che prende una
+    postazione (`LIRF_TWR`), un aeroporto (`LIRF`) o un ACC coi suoi scali (`LIRR`). Vale per numeri, mesi, tipi,
+    copertura, classifica, «sei n° su…» e postazioni; non per il traffico degli aeroporti (staff). Ogni postazione
+    dell'elenco apre la sua classifica. Tutto sta nell'indirizzo (`t`, `c`, `o`).
+  - Classifica per ore, turni o movimenti. Elenco e posizione vengono ora da una derivazione sola (`ClassificaAsync`).
+  - Regola in `StatsFilter` (`Vipi.Application`, codice comune); le rinomine e i mesi riassunti seguono il filtro.
+    Niente migrazione, niente `deploy/`.
+  - **«Le tue posizioni»** nella pagina personale (stesso giorno, committente: «aggiungi anche «le tue posizioni» nella
+    pagina personale»): il posto per ore in ogni tipo e in ogni postazione su cui si è controllato («3° su 28»). Si vede
+    anche a classifica spenta, perché non dice niente degli altri; il collegamento alla classifica c'è solo per chi la
+    può aprire. Una lettura sola (`PlacementsAsync`), stesso ordine della classifica filtrata.
+  - **Il primo di ogni postazione** (committente: «aggiungi anche il primo di ogni postazione»): nell'elenco «Per
+    postazione» della divisione, chi ci ha più ore, col nome breve o il solo VID, e su quante persone. Sempre per ore,
+    qualunque sia l'ordine della classifica (`LeadersAsync`). Lo vede chi vede la classifica.
+  - **La classifica del mese** (committente: «aggiungi anche la classifica del mese»): riquadro sotto la classifica, mese
+    di calendario UTC scorribile (`m=2026-11`), coi posti guadagnati o persi sul mese prima e chi è nuovo. Segue tipo,
+    postazione e ordine della pagina, non il periodo (`MonthRanking`).
+  - Test: Infrastructure +7, Ui +14. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
+    375 px. Non visti: dati veri, la tendina dei suggerimenti aperta.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

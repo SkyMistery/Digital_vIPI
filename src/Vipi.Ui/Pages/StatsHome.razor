@@ -201,6 +201,35 @@
                 </section>
             </div>
 
+            @* I posti nelle classifiche di ogni tipo e postazione (committente, 22 dicembre 2026). Come il posto in
+               testata si vedono anche a classifica spenta: dicono dove sta il soggetto e niente degli altri. *@
+            @if (_posti.ByPosition.Count > 0)
+            {
+                <section class="sx-card sx-block sx-posti">
+                    <div class="sx-head">
+                        <h2 class="sx-h">@(_altrui ? L["Stats_PlacementsOther"] : L["Stats_Placements"])</h2>
+                        <span class="muted">@L["Stats_PlacementsHint"]</span>
+                    </div>
+                    <div class="sx-cols">
+                        <div>
+                            <div class="sx-sub">@L["Stats_PlacementsByType"]</div>
+                            @ElencoPosti(_posti.ByType, "t")
+                        </div>
+                        <div>
+                            <div class="sx-sub">@L["Stats_ByPosition"]</div>
+                            @ElencoPosti(_posti.ByPosition.Take(6), "c")
+                            @if (_posti.ByPosition.Count > 6)
+                            {
+                                <details>
+                                    <summary>@L["Stats_AllPositions", _posti.ByPosition.Count]</summary>
+                                    @ElencoPosti(_posti.ByPosition.Skip(6), "c")
+                                </details>
+                            }
+                        </div>
+                    </div>
+                </section>
+            }
+
             @* ⚠️ La griglia ora × giorno era stata tolta di qui il 25 agosto 2026 (illeggibile con i numeri dentro) e
                sostituita dai due grafici «a che ora» e «che giorno». Il 30 settembre il committente l'ha riportata:
                senza numeri nelle caselle, con le ore di ogni giorno a destra. La frase in testa resta il riassunto. *@
@@ -324,6 +353,8 @@
     private string _titoloGriglia = "";
     private StatsTotals? _totali;
     private StatsRank? _posizione;
+    private StatsPlacements _posti = new(Array.Empty<StatsPlacement>(), Array.Empty<StatsPlacement>());
+    private string _periodoChiave = "";
     private StatsStreak _striscia = new(0, 0, null);
     private IReadOnlyList<StatsByKey> _perPostazione = Array.Empty<StatsByKey>();
     private IReadOnlyList<StatsByKey> _tuttePostazioni = Array.Empty<StatsByKey>();
@@ -384,6 +415,7 @@
         _titoloGriglia = (_altrui ? L["Stats_WhenControls"] : L["Stats_WhenYouControl"]).Value;
 
         var periodo = StatsView.Period(P);
+        _periodoChiave = periodo.Key;
         // ⚠️ I chip del periodo devono tornare sulla pagina che si sta guardando: con l'indirizzo fisso
         // «/services/stats» il primo chip premuto riportava lo staff sulle PROPRIE statistiche.
         var baseUrl = _altrui ? $"/services/stats/user/{_soggetto}" : "/services/stats";
@@ -444,6 +476,7 @@
             .ToList();
         _striscia = await Stats.StreakAsync(vid, da, a);
         _posizione = await Stats.RankAsync(vid, da, a);
+        _posti = await Stats.PlacementsAsync(vid, da, a);
 
         // ⚠️ Il periodo prima è lungo QUANTO questo, e finisce dove questo comincia: confrontare trenta
         // giorni con un anno darebbe un «−96%» che non vuol dire niente.
@@ -505,6 +538,31 @@
         return parole.Count == 0 ? "#"
             : string.Concat(parole.Take(2).Select(w => char.ToUpperInvariant(w[0])));
     }
+
+    /// <summary>
+    /// Un elenco di posti. Il nome apre la classifica di quella postazione (<c>c</c>) o di quel tipo (<c>t</c>) solo a
+    /// chi la può vedere: lo stesso gate del tasto «divisione» in testa.
+    /// </summary>
+    private RenderFragment ElencoPosti(IEnumerable<StatsPlacement> posti, string parametro) => @<ul class="sx-list">
+        @foreach (var p in posti)
+        {
+            <li class="sx-hr">
+                @if (Authz.IsDivisionStaff || _classificaPubblica)
+                {
+                    <a class="k" href="/services/stats/division?p=@(_periodoChiave)&@(parametro)=@(p.Key)" title="@L["Stats_PositionRanking", p.Key]">@p.Key</a>
+                }
+                else
+                {
+                    <span class="k">@p.Key</span>
+                }
+                <span class="muted">@StatsView.Ore(p.Seconds) h</span>
+                <span class="v">
+                    @* Il podio si colora solo dove c'è qualcuno da superare: «1° su 1» non è una medaglia. *@
+                    <span class="sx-tag @(p.Rank.Position <= 3 && p.Rank.Total > 3 ? "gold" : "")">@L["Stats_PlacementOf", p.Rank.Position, p.Rank.Total]</span>
+                </span>
+            </li>
+        }
+    </ul>;
 
     /// <summary>La tabella dei turni: la stessa per i primi dieci e per quelli sotto «Mostra tutti».</summary>
     private RenderFragment TabellaTurni(IEnumerable<Turno> turni) => @<table class="res-table tbl-cards">

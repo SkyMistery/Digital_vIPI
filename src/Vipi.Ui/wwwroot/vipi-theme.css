@@ -820,6 +820,21 @@
 :where(.vipi-root) .sx-tool b{font-family:var(--font-head);font-size:16px;display:inline-flex;gap:8px;align-items:center}
 :where(.vipi-root) .sx-tool .inline-form{display:flex;gap:10px;align-items:center;margin:0}
 :where(.vipi-root) .sx-card .vid-find{margin:0}
+/* I filtri delle postazioni nella pagina della divisione, e il nominativo che apre la sua classifica. */
+:where(.vipi-root) .sx-card .chipbar{margin:0}
+:where(.vipi-root) .pos-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+:where(.vipi-root) .pos-find input{width:min(280px,100%);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--font-mono);font-size:13.5px;text-transform:uppercase;background:var(--surface);color:var(--ink)}
+:where(.vipi-root) .pos-find input:focus{outline:2px solid var(--ivao-lightblue);outline-offset:-1px}
+:where(.vipi-root) .pos-find input::-webkit-calendar-picker-indicator{display:none !important}
+:where(.vipi-root) .pos-find .btn{display:inline-flex;align-items:center;gap:7px;flex:none}
+:where(.vipi-root) .sx-hr a.k{text-decoration:none;color:var(--brand-ink-2)}
+:where(.vipi-root) .sx-hr a.k:hover{text-decoration:underline}
+:where(.vipi-root) .sx-posti .sx-sub{margin:0 0 8px}
+:where(.vipi-root) .sx-posti details{margin-top:10px}
+:where(.vipi-root) .sx-primo{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+:where(.vipi-root) .sx-primo b{color:var(--ink)}
+:where(.vipi-root) .sx-mese{scroll-margin-top:84px}
+:where(.vipi-root) .sx-mesi{display:flex;flex-wrap:wrap;gap:8px}
 @container (max-width: 760px){
   :where(.vipi-root) .sx-row,:where(.vipi-root) .sx-row.half{grid-template-columns:minmax(0,1fr)}
   :where(.vipi-root) .sx-id{flex-wrap:wrap;gap:14px}
@@ -5199,7 +5214,7 @@
      dell'archivio, ricerca VID, convertitore. Tutti fra 12 e 13.5px: al tocco iOS ingrandiva la pagina e la
      lasciava ingrandita. Il selettore del vAWOS sta nel suo foglio. */
   :where(.vipi-root) .xl-filter input,:where(.vipi-root) .reduced-top .live-pick input,:where(.vipi-root) .sid-find input,
-  :where(.vipi-root) .arch-filtri input,:where(.vipi-root) .arch-filtri select,:where(.vipi-root) .vid-find input,
+  :where(.vipi-root) .arch-filtri input,:where(.vipi-root) .arch-filtri select,:where(.vipi-root) .vid-find input,:where(.vipi-root) .pos-find input,
   :where(.vipi-root) .wrap .conv-ta,:where(.vipi-root) .wrap .conv-opt select,:where(.vipi-root) .wrap .conv-opt input{font-size:16px}
 }
 

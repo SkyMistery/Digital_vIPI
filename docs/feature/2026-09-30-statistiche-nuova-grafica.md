@@ -71,3 +71,33 @@ esistenti restano senza nome breve fino al prossimo accesso.
   orizzontale, mappa colorata (76/64/19/7/2 caselle per tono). Divisione in scuro 1280 px e chiaro 375 px, con
   nomi brevi inventati scritti nella copia: podio e classifica coi nomi, 26° in coda, «Mostra i primi 50» → 50
   righe, schede degli aeroporti allineate sul telefono.
+
+## 5. I filtri delle postazioni (S136, 22 dicembre 2026)
+
+Richiesta del committente: filtrare la pagina della divisione per tipo di postazione e per postazione, e vedere le
+classifiche di quelle sole. Approvati insieme il filtro per aeroporto o ACC e l'ordine della classifica.
+
+- **Un campo solo** per postazione, aeroporto e ACC: col trattino basso è un nominativo, senza è un luogo. Un ACC vale
+  i nominativi che cominciano col suo codice più quelli degli scali che ha in anagrafica **oggi**.
+- **Il tipo si legge dal nominativo**, non da `AtcSession.Position` che può mancare; AFIS sta con TWR e DEP con APP, come
+  nei colori.
+- **Il filtro vale per tutta la pagina** tranne il traffico degli aeroporti, che misura i campi e non chi controllava.
+- **La regola sta in `StatsFilter.Matches`**, non in SQL: la query riceve l'elenco dei nominativi ammessi (circa
+  duecento distinti sul database vero). Le rinomine si traducono prima, quindi le ore fatte col nome vecchio contano.
+- **Elenco e posizione** escono dalla stessa classifica (`ClassificaAsync`), con le ore e poi il VID a spareggio.
+- ⚠️ Per turni, i mesi oltre i dodici restano fuori: il riassunto mensile non ha la chiave del turno (T-030).
+- **Chi vede che cosa non cambia**: classifica pubblica o staff, come prima.
+
+**«Le tue posizioni»** (stesso giorno, pagina personale): per ogni tipo e ogni postazione su cui la persona ha
+controllato, il posto per ore e quanti sono in classifica. In testa il posto relativamente più alto, quindi «3° su 28»
+prima di «1° su 1»; la medaglia (oro) ai primi tre, solo se in classifica sono più di tre. Vale la regola del posto in
+testata: si legge anche a classifica spenta, e perciò `StatsPlacement` non porta né i VID né le ore degli altri.
+
+**Il primo di ogni postazione** (stesso giorno, pagina della divisione): sotto ogni riga di «Per postazione», chi ci ha
+più ore e su quante persone. È classifica a tutti gli effetti, con VID e ore di un altro: sta solo dentro la pagina che
+la classifica la mostra già. Sempre per ore, perché le barre di quell'elenco dicono ore.
+
+**La classifica del mese** (stesso giorno, pagina della divisione): un mese di calendario in UTC, da quello in corso
+indietro fino all'inizio dell'archivio. Il confronto col mese prima è fra **posti** e non fra ore: a metà mese le ore
+sarebbero sempre in calo contro un mese intero. Se il mese prima è vuoto non si segna nessuno come nuovo. Il mese ha la sua
+scelta, separata dal periodo in alto; filtro e ordine sono quelli della pagina.

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Vipi.Application.Abstractions;
+using Vipi.Application.Stats;
 using Vipi.Domain;
 using Vipi.Domain.Entities;
 using Vipi.Infrastructure.Persistence;
@@ -635,5 +636,138 @@ public class AtcStatsQueriesTests : IAsyncLifetime
 
         Assert.Equal("LIRR_NEW_CTR", riga.Key);
         Assert.Equal(6000, riga.Seconds);
+    }
+
+    // ---- Il filtro delle postazioni (22 dicembre 2026) ----------------------------------------------------
+
+    private async Task QuattroPostazioni()
+    {
+        await Sessione(1, 111, "LIRF_TWR", 7200, giorniFa: 1, movimenti: 1);
+        await Sessione(2, 222, "LIRF_TWR", 3600, giorniFa: 2, movimenti: 9);
+        await Sessione(3, 333, "LIRN_AFIS", 9000, giorniFa: 3);
+        await Sessione(4, 333, "LIRF_APP", 1800, giorniFa: 4);
+        await Sessione(5, 444, "LIRR_NE_CTR", 36000, giorniFa: 5);
+    }
+
+    private async Task<int[]> Vid(string? tipo, string? dove, StatsSort sort = StatsSort.Hours) =>
+        (await _q.TopControllersAsync(Anno.Da, Anno.A, filter: StatsFilter.Parse(tipo, dove), sort: sort))
+        .Select(r => r.UserId).ToArray();
+
+    [Fact]
+    public async Task La_classifica_si_filtra_per_tipo_e_per_postazione()
+    {
+        await QuattroPostazioni();
+
+        Assert.Equal(new[] { 444, 333, 111, 222 }, await Vid(null, null));
+        Assert.Equal(new[] { 333, 111, 222 }, await Vid("TWR", null));      // l'AFIS sta con le torri
+        Assert.Equal(new[] { 111, 222 }, await Vid(null, "LIRF_TWR"));
+        Assert.Equal(new[] { 111, 222, 333 }, await Vid(null, "lirf"));     // tutto lo scalo
+        Assert.Empty(await Vid("CTR", "LIRF"));
+    }
+
+    [Fact]
+    public async Task Un_ACC_vale_i_suoi_settori_e_i_suoi_scali()
+    {
+        await QuattroPostazioni();
+        await Sessione(6, 555, "LIMC_TWR", 50000, giorniFa: 6);
+        var roma = new Acc { Code = "LIRR", Name = "Roma" };
+        _db.Airports.Add(new Airport { Icao = "LIRF", Name = "Fiumicino", Acc = roma });
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
+
+        Assert.Equal(new[] { 444, 111, 222, 333 }, await Vid(null, "LIRR"));   // LIRN non è in anagrafica
+        Assert.Equal(new[] { 444 }, await Vid("CTR", "LIRR"));
+    }
+
+    [Fact]
+    public async Task Elenco_e_posizione_seguono_lo_stesso_ordine_e_lo_stesso_filtro()
+    {
+        await QuattroPostazioni();
+        var torre = StatsFilter.Parse(null, "LIRF_TWR");
+
+        Assert.Equal(new[] { 222, 111 }, await Vid(null, "LIRF_TWR", StatsSort.Movements));
+        Assert.Equal(new StatsRank(2, 2), await _q.RankAsync(222, Anno.Da, Anno.A, torre));
+        Assert.Equal(new StatsRank(1, 2), await _q.RankAsync(222, Anno.Da, Anno.A, torre, StatsSort.Movements));
+        Assert.Equal(new StatsRank(0, 2), await _q.RankAsync(444, Anno.Da, Anno.A, torre));
+    }
+
+    [Fact]
+    public async Task Il_filtro_vale_per_totali_mesi_postazioni_e_copertura()
+    {
+        await QuattroPostazioni();
+        var f = StatsFilter.Parse(null, "LIRF_TWR");
+
+        Assert.Equal(10800, (await _q.TotalsAsync(null, Anno.Da, Anno.A, f)).Seconds);
+        Assert.Equal(10800, (await _q.ByMonthAsync(null, Anno.Da, Anno.A, f)).Sum(m => m.Seconds));
+        Assert.Equal("LIRF_TWR", Assert.Single(await _q.ByPositionAsync(null, Anno.Da, Anno.A, filter: f)).Key);
+
+        // Della sola torre c'è meno copertura che di tutte: la griglia non può essere la stessa.
+        var tutte = await _q.CoverageAsync(null, Anno.Da, Anno.A);
+        var sola = await _q.CoverageAsync(null, Anno.Da, Anno.A, f);
+        Assert.NotEqual(tutte, sola);
+    }
+
+    [Fact]
+    public async Task Il_filtro_segue_le_rinomine_e_i_mesi_riassunti()
+    {
+        await Sessione(1, 111, "LIRF_N_TWR", 3600, giorniFa: 1);
+        await Sessione(2, 222, "LIRF_TWR", 1800, giorniFa: 2);
+        await Sessione(3, 333, "LIRN_TWR", 9000, giorniFa: 3);
+        _db.CallsignAliases.Add(new CallsignAlias { OldCallsign = "LIRF_N_TWR", NewCallsign = "LIRF_TWR" });
+        var mese = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        _db.AtcMonthRollups.Add(new AtcMonthRollup { Month = mese, UserId = 444, Callsign = "LIRF_TWR", Sessions = 1, Seconds = 7200 });
+        _db.AtcMonthRollups.Add(new AtcMonthRollup { Month = mese, UserId = 555, Callsign = "LIRN_TWR", Sessions = 1, Seconds = 7200 });
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
+
+        Assert.Equal(new[] { 444, 111, 222 }, await Vid(null, "LIRF_TWR"));
+        Assert.Equal(new[] { 444, 111, 222 }, await Vid(null, "LIRF_N_TWR"));   // un indirizzo salvato col nome vecchio
+    }
+
+    /// <summary>I posti della pagina personale sono quelli della classifica filtrata, rinomine e mesi riassunti compresi.</summary>
+    [Fact]
+    public async Task I_posti_sono_quelli_della_classifica_filtrata()
+    {
+        await QuattroPostazioni();
+        await Sessione(6, 222, "LIRF_N_TWR", 9000, giorniFa: 6);
+        await Sessione(7, 111, "LIRN_GND", 600, giorniFa: 7);
+        _db.CallsignAliases.Add(new CallsignAlias { OldCallsign = "LIRF_N_TWR", NewCallsign = "LIRF_TWR" });
+        _db.AtcMonthRollups.Add(new AtcMonthRollup
+        {
+            Month = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UserId = 555, Callsign = "LIRF_TWR", Sessions = 1, Seconds = 90000,
+        });
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
+
+        var p = await _q.PlacementsAsync(111, Anno.Da, Anno.A);
+
+        // Davanti: 555 (dal riassunto) e 222 (con le ore fatte col nome vecchio).
+        Assert.Equal(new StatsRank(3, 3), p.ByPosition.Single(x => x.Key == "LIRF_TWR").Rank);
+        Assert.Equal(new StatsRank(1, 1), p.ByPosition.Single(x => x.Key == "LIRN_GND").Rank);
+        Assert.Equal(2, p.ByPosition.Count);                    // solo dove ha controllato
+        Assert.Equal(new[] { "GND", "TWR" }, p.ByType.Select(x => x.Key));
+        foreach (var x in p.ByPosition)
+            Assert.Equal(await _q.RankAsync(111, Anno.Da, Anno.A, StatsFilter.Parse(null, x.Key)), x.Rank);
+        foreach (var x in p.ByType)
+            Assert.Equal(await _q.RankAsync(111, Anno.Da, Anno.A, StatsFilter.Parse(x.Key, null)), x.Rank);
+    }
+
+    /// <summary>Il primo di una postazione è il primo della sua classifica, anche a pari ore e dopo una rinomina.</summary>
+    [Fact]
+    public async Task Il_primo_di_ogni_postazione_e_quello_della_sua_classifica()
+    {
+        await QuattroPostazioni();
+        await Sessione(6, 222, "LIRF_N_TWR", 9000, giorniFa: 6);        // col nome vecchio passa davanti a 111
+        await Sessione(7, 100, "LIRF_APP", 1800, giorniFa: 7);          // pari ore con 333: decide il VID
+        _db.CallsignAliases.Add(new CallsignAlias { OldCallsign = "LIRF_N_TWR", NewCallsign = "LIRF_TWR" });
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
+
+        var primi = await _q.LeadersAsync(Anno.Da, Anno.A);
+
+        Assert.Equal(new StatsLeader("LIRF_TWR", 222, 12600, 2), primi.Single(p => p.Position == "LIRF_TWR"));
+        Assert.Equal(new StatsLeader("LIRF_APP", 100, 1800, 2), primi.Single(p => p.Position == "LIRF_APP"));
+        Assert.Equal(4, primi.Count);
+        foreach (var p in primi) Assert.Equal(p.UserId, (await Vid(null, p.Position))[0]);
     }
 }
