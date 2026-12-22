@@ -148,8 +148,11 @@ public sealed class MilRegulatedPayload
     /// <summary>Id d'area → attività, come chiavi unite dal trattino: <c>AA</c>, <c>AA-AG</c>, <c>CAS-LOWLEVEL</c>.</summary>
     [JsonPropertyName("activities")] public Dictionary<string, string> Activities { get; init; } = new();
 
-    /// <summary>Id d'area → nota libera: le procedure particolari che né la mappa né l'attività possono dire.</summary>
-    [JsonPropertyName("notes")] public Dictionary<string, string> Notes { get; init; } = new();
+    /// <summary>Id d'area → nota libera. ⚠️ Si LEGGE soltanto: la portano le release scattate prima del 21 ottobre 2026
+    /// (S123); il testo libero ora sta nei blocchi della sezione, e <see cref="Scrivi"/> non la scrive.</summary>
+    [JsonPropertyName("notes")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? Notes { get; init; }
 
     private static readonly JsonSerializerOptions Opzioni = new() { PropertyNameCaseInsensitive = true };
 
@@ -172,7 +175,7 @@ public sealed class MilRegulatedPayload
         catch (JsonException) { return new Dictionary<string, MilActivity>(); }
     }
 
-    /// <summary>Le note salvate, per id d'area. JSON assente o illeggibile ⇒ nessuna.</summary>
+    /// <summary>Le note di una release di prima, per id d'area. JSON assente o illeggibile ⇒ nessuna.</summary>
     public static IReadOnlyDictionary<string, string> LeggiNote(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return new Dictionary<string, string>();
@@ -188,27 +191,16 @@ public sealed class MilRegulatedPayload
     }
 
     /// <summary>
-    /// Selezione, attività e note in un JSON solo. ⚠️ Attività e note delle aree <b>non più selezionate</b> si
-    /// scartano: tenerle vorrebbe dire un payload che cresce a ogni ripensamento, e nessuno che sappia più
-    /// quali righe contano.
-    ///
-    /// <para>⚠️ <b>Le note non hanno un valore di scorta e il parametro è obbligatorio, apposta.</b> Chi
-    /// riscrive questo oggetto ne riscrive tutto il contenuto: un chiamante che passasse la sola selezione
-    /// cancellerebbe le note di tutte le aree, senza un errore e senza che chi le ha scritte tocchi mai
-    /// quella tendina. È lo stesso incidente che le attività hanno già evitato una volta; qui lo impedisce
-    /// il compilatore, non la memoria di chi scrive il prossimo chiamante.</para>
+    /// Selezione e attività in un JSON solo. ⚠️ Le attività delle aree <b>non più selezionate</b> si scartano: tenerle
+    /// vorrebbe dire un payload che cresce a ogni ripensamento, e nessuno che sappia più quali righe contano.
     /// </summary>
     public static string Scrivi(RegulatedSelection selezione,
-        IReadOnlyDictionary<string, MilActivity> attivita, IReadOnlyDictionary<string, string> note)
+        IReadOnlyDictionary<string, MilActivity> attivita)
     {
         var vive = new HashSet<string>(selezione.OwnIds.Concat(selezione.ExtraIds), StringComparer.OrdinalIgnoreCase);
         var mappa = new Dictionary<string, string>();
         foreach (var (id, a) in attivita)
             if (a != MilActivity.None && vive.Contains(id)) mappa[id] = MilActivityText.Chiave(a);
-
-        var noteVive = new Dictionary<string, string>();
-        foreach (var (id, testo) in note)
-            if (!string.IsNullOrWhiteSpace(testo) && vive.Contains(id)) noteVive[id] = testo.Trim();
 
         return JsonSerializer.Serialize(new MilRegulatedPayload
         {
@@ -216,7 +208,6 @@ public sealed class MilRegulatedPayload
             OwnIds = selezione.OwnIds,
             ExtraIds = selezione.ExtraIds,
             Activities = mappa,
-            Notes = noteVive,
         });
     }
 }

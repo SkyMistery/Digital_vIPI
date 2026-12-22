@@ -2,7 +2,7 @@
    i volumi dell'AIP agganciati ai settori del documento — nome, base, tetto, classe, note.
 
    ⚠️ Nome, base e tetto NON si scrivono a mano: vengono dal KMZ, nella grafia del file («4500 FT AMSL»), che è
-   quel che il documento deve stampare. Si scrivono solo la CLASSE — il file la dà su 1 CTR su 114 — e la NOTA.
+   quel che il documento deve stampare. Si scrive solo la CLASSE: il file la dà su 1 CTR su 114.
    Stessa divisione della tabella «Aree di lavoro» (`MilWorkingAreas`).
 
    ⚠️ La disegna `AccAor`, non le pagine: così le quattro pagine che mostrano un'AoR (editor e lettore, APP e
@@ -52,7 +52,7 @@
                                    un «CTR» o un «D (H24)» scritti a mano sarebbero dati che la stampa ripete. La
                                    voce vuota dice la classe del FILE quando c'è: scegliere «vuoto» torna a quella. *@
                                 <select class="app-in aorasp-cls" aria-label="@L["Aor_AirspaceClass"]"
-                                        @onchange="e => OnSet.InvokeAsync((row.VolumeKey, e.Value?.ToString(), row.Note))">
+                                        @onchange="e => OnSet.InvokeAsync((row.VolumeKey, e.Value?.ToString()))">
                                     <option value="" selected="@(row.EditedClass is null)">@(row.FileClass is { } f ? L["Aor_AirspaceClassFromFile", f].Value : "—")</option>
                                     @foreach (var c in Classi)
                                     {
@@ -96,6 +96,6 @@
     /// <summary>Colore di ogni settore sulla mappa (callsign → colore): il pallino ha lo stesso della chip.</summary>
     [Parameter] public IReadOnlyDictionary<string, string> Colors { get; set; } = new Dictionary<string, string>();
 
-    /// <summary>Cambia classe e nota di UN volume (chiave naturale, classe scritta a mano, nota).</summary>
-    [Parameter] public EventCallback<(string VolumeKey, string? Class, string? Note)> OnSet { get; set; }
+    /// <summary>Cambia la classe di UN volume (chiave naturale, classe scritta a mano).</summary>
+    [Parameter] public EventCallback<(string VolumeKey, string? Class)> OnSet { get; set; }
 }

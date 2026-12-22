@@ -12,6 +12,7 @@ namespace Vipi.Application.Content;
 // il «nascondi» e le sotto-sezioni non sopravvivevano a un rebuild: le sezioni venivano distrutte e riscritte.
 
 /// <summary>Una regola di scelta pista, già in forma leggibile: la condizione è testo, non soglie da comporre.</summary>
+/// <param name="Note">Solo le release scattate prima del 21 ottobre 2026 (S123) ne portano una; dal vivo è sempre «—».</param>
 public sealed record AirportRuleRowView(int Position, string Condition, string Dep, string Arr, string Note);
 
 /// <summary>Sezione «Regole piste»: si applica la <b>prima</b> regola le cui condizioni sono soddisfatte.</summary>
@@ -54,6 +55,7 @@ public sealed record AirportRulesView(
 /// <para>⚠️ Diverso da <paramref name="Minimi"/> nullo, che è «nessuno li ha scritti»: il silenzio non è una
 /// dichiarazione.</para>
 /// </param>
+/// <param name="Note">Solo le release scattate prima del 21 ottobre 2026 (S123) ne portano una; dal vivo è null.</param>
 public sealed record AirportLvpView(bool Dichiarati, LvpRow? Minimi, string? Note)
 {
     public static AirportLvpView Empty { get; } = new(false, null, null);
@@ -188,7 +190,7 @@ public static class AirportSectionProjection
         if (data.Rules.Count == 0) return AirportRulesView.Nessuna;
         return new AirportRulesView(
             data.Rules
-                .Select((r, i) => new AirportRuleRowView(i + 1, RuleCondition(r), Dash(r.DepRunways), Dash(r.ArrRunways), Dash(r.Note)))
+                .Select((r, i) => new AirportRuleRowView(i + 1, RuleCondition(r), Dash(r.DepRunways), Dash(r.ArrRunways), Dash(null)))
                 .ToList(),
             data.Rules);
     }
@@ -198,7 +200,7 @@ public static class AirportSectionProjection
     /// <see cref="AirportLvpView.Empty"/>: la sezione dirà che non ce ne sono, non ne inventerà.
     /// </summary>
     public static AirportLvpView Lvp(AirportData? data) =>
-        data?.Lvp is not { } m ? AirportLvpView.Empty : new AirportLvpView(m.Declared, m, m.Note);
+        data?.Lvp is not { } m ? AirportLvpView.Empty : new AirportLvpView(m.Declared, m, null);
 
     /// <summary>
     /// La torre radar. Un'anagrafica che non c'è, o uno scalo di cui nessuno l'ha detto, danno

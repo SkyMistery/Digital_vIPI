@@ -673,7 +673,6 @@ public class AirportRunwayRule
     /// <summary>Condizione della superficie richiesta: Any/Dry/Wet (Wet = pioggia o neve nel METAR).</summary>
     public RunwaySurface Surface { get; set; } = RunwaySurface.Any;
 
-    public string? Note { get; set; }
     // --- Condizioni temporali AVANZATE (tutte opzionali; null/Any = indifferente). Orario in ora LOCALE (LT, come in AIP). ---
     public int? TimeFromLocalMin { get; set; }         // minuti da mezzanotte locale (0..1439), incluso; con TimeToLocalMin = finestra (gestisce wrap notturno)
     public int? TimeToLocalMin { get; set; }           // minuti da mezzanotte locale (0..1439), incluso
@@ -704,9 +703,6 @@ public class AirportRunwayRule
 /// </summary>
 public class AirportLvpMinima
 {
-    /// <summary>La colonna della nota: il servizio la dice prima del database (U-194, come T-053).</summary>
-    public const int NotaMassima = 2000;
-
     public int Id { get; set; }
     public int AirportId { get; set; }
     public Airport? Airport { get; set; }
@@ -729,9 +725,6 @@ public class AirportLvpMinima
     /// <summary>Soglie di <b>cancellazione</b>: sopra queste, e con tendenza al miglioramento, si esce.</summary>
     public int? CancelRvrM { get; set; }
     public int? CancelCeilingFt { get; set; }
-
-    /// <summary>La coda per campo: chi le attiva, quali piste, CAT II/III, restrizioni al piazzale.</summary>
-    public string? Note { get; set; }
 }
 
 /// <summary>Che procedura è una riga: partenza o arrivo.</summary>

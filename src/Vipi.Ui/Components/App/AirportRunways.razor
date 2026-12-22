@@ -24,7 +24,6 @@
         }
         @if (HasRain) { <span class="pill">🌧️ @L["Airport_Rain"]</span> }
         @if (HasSnow) { <span class="pill">❄️ @L["Airport_Snow"]</span> }
-        @if (MostraProvenienza && RuleNote is not null) { <span class="pill" style="background:var(--tint-yellow-soft);color:var(--warn-ink)">@RuleNote</span> }
     </p>
 }
 <table class="rwy-table">
@@ -82,7 +81,6 @@
     /// </summary>
     [Parameter] public bool MostraProvenienza { get; set; }
     [Parameter] public string? RuleName { get; set; }
-    [Parameter] public string? RuleNote { get; set; }
     [Parameter] public int? WindDir { get; set; }
     [Parameter] public int WindKt { get; set; }
     [Parameter] public bool HasRain { get; set; }

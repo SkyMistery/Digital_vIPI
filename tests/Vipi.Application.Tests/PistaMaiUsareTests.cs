@@ -81,7 +81,7 @@ public class PistaMaiUsareTests
     [Fact]
     public void Una_regola_che_nomina_la_soglia_esclusa_continua_a_valere()
     {
-        var regole = new List<RunwayRuleRow> { new(0, "16", "16", "Sud", 10, null, RunwaySurface.Any, null) };
+        var regole = new List<RunwayRuleRow> { new(0, "16", "16", "Sud", 10, null, RunwaySurface.Any) };
 
         // Vento calmo e noto: senza METAR le regole non decidono (U-214), e la prova qui riguarda le esclusioni.
         var calmo = MetarParser.ParseMetar("LIBP 171250Z 00000KT 9999 FEW030 20/10 Q1015");

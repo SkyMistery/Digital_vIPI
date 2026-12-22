@@ -18,10 +18,10 @@ public class PistaInUsoTests
 
     /// <summary>Pista 34 preferenziale finché il vento in coda non supera i 10 nodi.</summary>
     private static RunwayRuleRow Preferenziale34(string nome = "Preferenziale") =>
-        new(0, "34", "34", nome, MaxTailwindKt: 10, MaxCrosswindKt: null, RunwaySurface.Any, Note: null);
+        new(0, "34", "34", nome, MaxTailwindKt: 10, MaxCrosswindKt: null, RunwaySurface.Any);
 
     private static RunwayRuleRow Preferenziale16() =>
-        new(0, "16", "16", "Nord", MaxTailwindKt: 10, MaxCrosswindKt: null, RunwaySurface.Any, Note: null);
+        new(0, "16", "16", "Nord", MaxTailwindKt: 10, MaxCrosswindKt: null, RunwaySurface.Any);
 
     [Fact]
     public void La_regola_vince_sul_vento_finche_le_sue_soglie_reggono()

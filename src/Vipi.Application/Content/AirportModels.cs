@@ -58,7 +58,7 @@ public sealed record RunwayMergeOutcome(
 
 /// <summary>Regola di scelta pista: piste DEP/ARR preferenziali + soglie (coda/traverso/superficie) + filtro temporale opzionale.</summary>
 public sealed record RunwayRuleRow(int Id, string DepRunways, string ArrRunways, string? Name,
-    int MaxTailwindKt, int? MaxCrosswindKt, RunwaySurface Surface, string? Note,
+    int MaxTailwindKt, int? MaxCrosswindKt, RunwaySurface Surface,
     int? TimeFromLocalMin = null, int? TimeToLocalMin = null, int? DaysOfWeekMask = null, DateParity DateParity = DateParity.Any,
     int? DateFromMonthDay = null, int? DateToMonthDay = null);
 

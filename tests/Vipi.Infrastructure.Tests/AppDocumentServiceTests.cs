@@ -176,9 +176,9 @@ public class AppDocumentServiceTests : IAsyncLifetime
 
         await _service.SaveAorCustomizationAsync(App, new AorExtraShapes
         {
-            AirspaceEdits = { [z1] = new AorAirspaceEdit { Class = " d ", Note = " Attiva H24 " } },
+            AirspaceEdits = { [z1] = new AorAirspaceEdit { Class = " d " } },
         });
-        // Un colore salvato dopo, portando le correzioni come fa l'editor: la nota resta.
+        // Un colore salvato dopo, portando le correzioni come fa l'editor: la classe resta.
         var custom = await _service.GetAorCustomizationAsync(App);
         custom.Colors[App] = "#123456";
         await _service.SaveAorCustomizationAsync(App, custom);
@@ -186,12 +186,11 @@ public class AppDocumentServiceTests : IAsyncLifetime
         var dopo = await _service.GetAorViewAsync(App);
         var riga = dopo.AirspaceRows.Single(r => r.VolumeKey == z1);
         Assert.Equal("D", riga.Class);
-        Assert.Equal("Attiva H24", riga.Note);
-        Assert.Null(dopo.AirspaceRows.Single(r => r.VolumeKey != z1).Note);
+        Assert.Null(dopo.AirspaceRows.Single(r => r.VolumeKey != z1).Class);
 
-        // Classe fuori da A…G e nota vuota = correzione tolta.
+        // Classe fuori da A…G = correzione tolta.
         custom = await _service.GetAorCustomizationAsync(App);
-        custom.AirspaceEdits[z1] = new AorAirspaceEdit { Class = "CTR", Note = "  " };
+        custom.AirspaceEdits[z1] = new AorAirspaceEdit { Class = "CTR" };
         await _service.SaveAorCustomizationAsync(App, custom);
         Assert.Empty((await _service.GetAorCustomizationAsync(App)).AirspaceEdits);
     }

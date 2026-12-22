@@ -264,13 +264,11 @@ public class SezioniAeroportoTests : TestContext
         var cut = RenderComponent<AirportRunways>(p => p
             .Add(x => x.View, DuePiste())
             .Add(x => x.RuleName, "#2")
-            .Add(x => x.RuleNote, "pista preferenziale notturna")
             .Add(x => x.WindDir, 10).Add(x => x.WindKt, 4));
 
         // ⚠️ Il valore predefinito è «chiusa»: chi non lo scrive non mostra niente.
         Assert.DoesNotContain("Airport_RwyByRule", cut.Markup);
         Assert.DoesNotContain("Airport_RwyByWind", cut.Markup);
-        Assert.DoesNotContain("pista preferenziale notturna", cut.Markup);
 
         // Il vento invece si vede sempre, e col carattere della tabella.
         Assert.Contains("Airport_WindVal", cut.Markup);
@@ -281,18 +279,16 @@ public class SezioniAeroportoTests : TestContext
         Assert.DoesNotContain("<text>", cut.Markup);
     }
 
-    [Fact] // aperta: si vede da dove viene la pista consigliata, e la nota della regola
+    [Fact] // aperta: si vede da dove viene la pista consigliata
     public void La_provenienza_si_mostra_a_chi_le_regole_le_scrive()
     {
         var cut = RenderComponent<AirportRunways>(p => p
             .Add(x => x.View, DuePiste())
             .Add(x => x.MostraProvenienza, true)
             .Add(x => x.RuleName, "#2")
-            .Add(x => x.RuleNote, "pista preferenziale notturna")
             .Add(x => x.WindDir, 10).Add(x => x.WindKt, 4));
 
         Assert.Contains("Airport_RwyByRule", cut.Markup);
-        Assert.Contains("pista preferenziale notturna", cut.Markup);
         Assert.Contains("Airport_WindVal", cut.Markup);
         Assert.DoesNotContain("<text>", cut.Markup);
     }

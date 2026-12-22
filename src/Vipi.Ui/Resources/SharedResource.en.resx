@@ -2315,7 +2315,6 @@
   <data name="Ape_SurfWet" xml:space="preserve"><value>wet</value></data>
   <data name="Ape_RuleNamePh" xml:space="preserve"><value>e.g. 35 dry</value></data>
   <data name="Ape_Notes" xml:space="preserve"><value>Notes</value></data>
-  <data name="Ape_FreeText" xml:space="preserve"><value>free text</value></data>
   <data name="Ape_Advanced" xml:space="preserve"><value>Advanced — time · days · parity · validity (optional)</value></data>
   <data name="Ape_NextDay" xml:space="preserve"><value>next day</value></data>
   <data name="Ape_NextDayTitle" xml:space="preserve"><value>The end time is before the start time: the window crosses midnight. The rule stays tied to the day it started on — «Monday 22:00–05:00» runs until 05:00 on Tuesday.</value></data>
@@ -3821,7 +3820,6 @@
   <data name="Lvp_DichiaraNonApplicabile" xml:space="preserve"><value>No LVP here</value></data>
   <data name="Lvp_StandardAvviso" xml:space="preserve"><value>The proposed values are the standard ones: check them against this airport's AIP before leaving them.</value></data>
   <data name="Lvp_OperaInLvp" xml:space="preserve"><value>This airport operates LVP</value></data>
-  <data name="Lvp_NotePlaceholder" xml:space="preserve"><value>Who activates them, which runways, CAT II/III, restrictions…</value></data>
   <data name="Lvp_Togli" xml:space="preserve"><value>Remove the minima</value></data>
   <data name="TorreRadar_Si" xml:space="preserve"><value>The tower is radar-equipped.</value></data>
   <data name="TorreRadar_No" xml:space="preserve"><value>The tower is not radar-equipped.</value></data>

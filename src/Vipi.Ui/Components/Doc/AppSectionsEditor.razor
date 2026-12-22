@@ -386,7 +386,7 @@ else
     // Shape AoR extra (settori DB scelti a mano) + override colore per settore + catalogo globale del picker.
     private List<string> _aorExtras = new();
     private Dictionary<string, string> _aorColors = new(StringComparer.OrdinalIgnoreCase);
-    private Dictionary<string, AorAirspaceEdit> _aorAirspaceEdits = new(StringComparer.Ordinal);   // classe/nota dei volumi AIP
+    private Dictionary<string, AorAirspaceEdit> _aorAirspaceEdits = new(StringComparer.Ordinal);   // classe dei volumi AIP
     private IReadOnlyList<SectorShapePick> _shapeCatalog = Array.Empty<SectorShapePick>();
 
     private IReadOnlyList<LinkableFrequencyRow> _linkable = Array.Empty<LinkableFrequencyRow>();
@@ -538,11 +538,11 @@ else
         await SaveAorCustomization();
     });
 
-    // ⚠️ Classe e nota viaggiano nello STESSO JSON di extra e colori: ogni salvataggio li porta tutti, o uno
+    // ⚠️ La classe viaggia nello STESSO JSON di extra e colori: ogni salvataggio li porta tutti, o uno
     // cancellerebbe l'altro.
-    private Task SaveAorAirspace((string VolumeKey, string? Class, string? Note) e) => _shell.GuardAsync(async () =>
+    private Task SaveAorAirspace((string VolumeKey, string? Class) e) => _shell.GuardAsync(async () =>
     {
-        _aorAirspaceEdits[e.VolumeKey] = new AorAirspaceEdit { Class = e.Class, Note = e.Note };
+        _aorAirspaceEdits[e.VolumeKey] = new AorAirspaceEdit { Class = e.Class };
         await SaveAorCustomization();
     });
 

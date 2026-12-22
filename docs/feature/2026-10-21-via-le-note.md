@@ -39,7 +39,7 @@ porta il trasloco in produzione.
 - ⚠️ La pastiglia della regola vincente nella vista delle piste (solo staff) mostrava la nota della regola: senza note
   non dice più niente in più, e non si è toccata.
 
-**Migrazione dopo** (consegna successiva): via `AirportLvpMinima.Note` e `AirportRunwayRules.Note`, coi controlli
+**Migrazione dopo** (fatta con S135, §5): via `AirportLvpMinima.Note` e `AirportRunwayRules.Note`, coi controlli
 `SELECT … WHERE Note IS NOT NULL` → nessuna riga; via anche `AirportLvpMinima.NotaMassima` e il controllo del tetto in
 `AirportEditingService`.
 
@@ -62,7 +62,7 @@ dei blocchi della vIPI ACC (`AorAirspaceEdit.Note`, per volume), `regulated` e `
 - ⚠️ Si riscrive solo un blocco con una nota **vera**: il serializzatore scrive `"Note":null` anche su un volume con la
   sola classe, e riscriverlo a ogni avvio direbbe «cambiato» per sempre.
 - Resta nel modello `AorAirspaceEdit.Note` e nel servizio del vSOP `SaveAreaNoteAsync`: non li chiama più nessuno
-  dall'interfaccia; si tolgono quando si tolgono le colonne di S123a.
+  dall'interfaccia; si tolgono quando si tolgono le colonne di S123a (fatto con S135, §5).
 
 ## 4. S123c — trasferimenti
 
@@ -112,3 +112,32 @@ nei documenti: le due frasi di Milano le riscrivo io dove servono». Fatto:
 
 ⚠️ Da non toccare comunque: le etichette che fanno parte della clausola (condizione, condizione personalizzata, punto
 e livello di trasferimento, livello speciale) — entrano nella frase, nel confronto dei voli e in Aurora.
+
+## 5. 22 dicembre: via le colonne e il codice rimasto (S135)
+
+I traslochi di S123a e S123b girano in produzione dalla 1.71.0 (21 ottobre), a ogni avvio. Il committente, il 22
+dicembre: «pulizia delle note».
+
+- **Migrazione `TogliNoteDelloScalo`**, sui due provider: solo `DropColumn` di `AirportLvpMinima.Note` e
+  `AirportRunwayRules.Note`. ⚠️ **Distruttiva.** Prima di lanciarla le due domande non devono dare righe:
+
+  ```sql
+  SELECT a.Icao, m.Note FROM AirportLvpMinima m JOIN Airports a ON a.Id = m.AirportId
+  WHERE m.Note IS NOT NULL;
+
+  SELECT a.Icao, r.`Order` + 1 AS Regola, r.Name, r.Note FROM AirportRunwayRules r JOIN Airports a ON a.Id = r.AirportId
+  WHERE r.Note IS NOT NULL;
+  ```
+
+  Una riga rimasta è uno scalo il cui testo non ha trovato una sezione dove andare (il trasloco la lascia piena
+  apposta): quel testo si copia a mano nella sezione **prima** della migrazione. ⚠️ Le domande si fanno **prima del
+  carico**: la versione nuova non ha più il trasloco.
+- **Via i due traslochi** (`NoteDelloScaloNeiBlocchiAsync`, `NoteDelleAreeNeiBlocchiAsync`) e i loro 5 test. Una nota
+  non può tornare in una bozza: le bozze si copiano dalla versione corrente, che il trasloco ha già curato.
+- **Via il codice che le portava**: `LvpRow.Note`, `RunwayRuleRow.Note`, `RunwayRuleEval.Note`, `RunwayRuleResult.Note`,
+  il tetto `NotaMassima` (U-194: il campo non esiste più), `AorAirspaceEdit.Note`, `GetAreaNotesAsync` e
+  `SaveAreaNoteAsync` del vSOP, il parametro delle note in `MilRegulatedPayload.Scrivi`, la pastiglia con la nota nella
+  tabella delle piste (solo staff, §2) e due testi dei `.resx` senza più chi li usasse.
+- **Resta la lettura delle release di prima del 21 ottobre**, che portano le note nella loro fotografia:
+  `AirportLvpView.Note`, `AirportRuleRowView.Note`, `AorAirspaceRow.Note`, `MilRegulatedPayload.LeggiNote`, con le colonne
+  «Note» che compaiono solo se una riga ne ha una.

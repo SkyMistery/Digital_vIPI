@@ -781,7 +781,6 @@ public class VipiDbContext : DbContext
             // l'unicità è l'unico modo di dirlo al database invece che soltanto ai commenti.
             e.HasIndex(x => x.AirportId).IsUnique();
             e.HasOne(x => x.Airport).WithMany(a => a.LvpMinima).HasForeignKey(x => x.AirportId).OnDelete(DeleteBehavior.Cascade);
-            e.Property(x => x.Note).HasMaxLength(Vipi.Domain.Entities.AirportLvpMinima.NotaMassima);
         });
         b.Entity<AirportProcedure>(e =>
         {

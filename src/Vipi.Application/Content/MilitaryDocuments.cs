@@ -192,15 +192,4 @@ public interface IMilitaryDocumentService
     /// </summary>
     Task SaveAreaActivityAsync(string icao, string sectionKey, string areaId, MilActivity attivita,
         CancellationToken ct = default);
-
-    /// <summary>La nota libera di ognuna delle aree scelte in quella sezione, per id d'area.</summary>
-    Task<IReadOnlyDictionary<string, string>> GetAreaNotesAsync(
-        string icao, string sectionKey, CancellationToken ct = default);
-
-    /// <summary>
-    /// Cambia la nota di UN'area. Vuota o solo spazi ⇒ la nota si toglie. ⚠️ Un'area alla volta, per la
-    /// stessa ragione dell'attività: due persone che scrivono su due aree diverse non si sovrascrivono.
-    /// </summary>
-    Task SaveAreaNoteAsync(string icao, string sectionKey, string areaId, string? nota,
-        CancellationToken ct = default);
 }

@@ -165,7 +165,6 @@ public class AirportRuleValidationTests
         Assert.Equal(prova.DepRunways, salvata.DepRunways);
         Assert.Equal(prova.ArrRunways, salvata.ArrRunways);
         Assert.Equal(prova.Name, salvata.Name);
-        Assert.Equal(prova.Note, salvata.Note);
         Assert.Equal(prova.MaxTailwindKt, salvata.MaxTailwindKt);
         Assert.Equal(prova.MaxCrosswindKt, salvata.MaxCrosswindKt);
         Assert.Equal(prova.Surface, salvata.Surface);

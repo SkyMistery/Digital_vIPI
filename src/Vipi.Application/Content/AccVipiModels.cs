@@ -144,8 +144,8 @@ public sealed class AorExtraShapes
     public Dictionary<string, string> Colors { get; set; } = new();
 
     /// <summary>
-    /// Classe e nota dei volumi dell'AIP agganciati, per <b>chiave naturale</b> (<c>FAMIGLIA|NOME|BASE|TETTO</c>):
-    /// un KMZ ricaricato rifà le righe ma non la chiave, e la nota sopravvive.
+    /// Classe dei volumi dell'AIP agganciati, per <b>chiave naturale</b> (<c>FAMIGLIA|NOME|BASE|TETTO</c>):
+    /// un KMZ ricaricato rifà le righe ma non la chiave, e la classe sopravvive.
     ///
     /// <para>⚠️ Non chiamarlo <c>Airspaces</c>: negli snapshot ACC questo stesso JSON contiene l'<see cref="AccAorView"/>
     /// (che ha un <c>Airspaces</c> a lista), e <c>AccDocumentAssembler</c> ci legge sopra questa classe — due campi
@@ -154,12 +154,11 @@ public sealed class AorExtraShapes
     public Dictionary<string, AorAirspaceEdit> AirspaceEdits { get; set; } = new();
 }
 
-/// <summary>Quel che chi aggiorna il documento scrive su un volume dell'AIP: la classe (quando il file non la dà, o la
-/// dà sbagliata) e una nota libera. Null = niente di scritto.</summary>
+/// <summary>Quel che chi aggiorna il documento scrive su un volume dell'AIP: la classe, quando il file non la dà o la dà
+/// sbagliata. Null = niente di scritto. (Il testo libero sta nei blocchi della sezione, S123.)</summary>
 public sealed class AorAirspaceEdit
 {
     public string? Class { get; set; }
-    public string? Note { get; set; }
 }
 
 /// <summary>
@@ -167,6 +166,7 @@ public sealed class AorAirspaceEdit
 /// <paramref name="FileClass"/> è la classe del KMZ (quasi sempre null sui CTR), <paramref name="EditedClass"/> quella
 /// scritta a mano; si mostra <see cref="Class"/>. <paramref name="Callsign"/> = il settore che lo disegna (il primo, se
 /// sono più d'uno): dà il colore al pallino che accende e spegne lo spazio sulla mappa. Null negli snapshot di 1.31.0.
+/// <paramref name="Note"/>: solo le release scattate prima del 21 ottobre 2026 (S123) ne portano una; dal vivo è null.
 /// </summary>
 public sealed record AorAirspaceRow(
     string VolumeKey, string Name, string BaseRaw, string TopRaw,
@@ -199,9 +199,7 @@ internal static class AorCustomizationCleaner
         {
             var key = (kv.Key ?? "").Trim();
             var cls = CleanClass(kv.Value?.Class);
-            var note = string.IsNullOrWhiteSpace(kv.Value?.Note) ? null : kv.Value!.Note!.Trim();
-            if (key.Length > 0 && (cls is not null || note is not null))
-                edits[key] = new AorAirspaceEdit { Class = cls, Note = note };
+            if (key.Length > 0 && cls is not null) edits[key] = new AorAirspaceEdit { Class = cls };
         }
         return new AorExtraShapes { Callsigns = callsigns, Colors = colors, AirspaceEdits = edits };
     }

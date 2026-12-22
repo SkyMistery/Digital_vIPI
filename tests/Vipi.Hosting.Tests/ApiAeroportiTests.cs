@@ -127,10 +127,10 @@ public class ApiAeroportiTests
     {
         var regole = new[]
         {
-            new RunwayRuleRow(1, "35L,35R", "35R", "Notte", 5, 15, RunwaySurface.Wet, null,
+            new RunwayRuleRow(1, "35L,35R", "35R", "Notte", 5, 15, RunwaySurface.Wet,
                 TimeFromLocalMin: 23 * 60, TimeToLocalMin: 6 * 60, DaysOfWeekMask: 0b110_0000,
                 DateParity: DateParity.Even, DateFromMonthDay: 1101, DateToMonthDay: 228),
-            new RunwayRuleRow(2, "17L", "17R", null, 10, null, RunwaySurface.Any, "Configurazione di ripiego"),
+            new RunwayRuleRow(2, "17L", "17R", null, 10, null, RunwaySurface.Any),
         };
         var data = Scalo(regole);
 
@@ -184,7 +184,7 @@ public class ApiAeroportiTests
     /// <summary>Uno scalo con 17/35 e una regola che vuole la 35 con al più 5 kt di coda.</summary>
     private static (AirportData Scalo, AirportDerived Derivate) ConLaRegola()
     {
-        var data = Scalo(new[] { new RunwayRuleRow(1, "35L", "35R", "Nord", 5, null, RunwaySurface.Any, null) });
+        var data = Scalo(new[] { new RunwayRuleRow(1, "35L", "35R", "Nord", 5, null, RunwaySurface.Any) });
         var d = AirportDerived.Empty with
         {
             Runways = new AirportRunwaysView(new[]

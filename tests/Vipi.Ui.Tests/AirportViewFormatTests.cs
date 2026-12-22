@@ -184,7 +184,7 @@ public class AirportViewFormatTests
     public void MapRule_Riporta_Tutti_I_Campi_Della_Regola()
     {
         var row = new RunwayRuleRow(
-            Id: 7, DepRunways: "16R", ArrRunways: "16L", Name: "Config Nord", Note: "preferenziale",
+            Id: 7, DepRunways: "16R", ArrRunways: "16L", Name: "Config Nord",
             MaxTailwindKt: 5, MaxCrosswindKt: 15, Surface: RunwaySurface.Wet,
             TimeFromLocalMin: 360, TimeToLocalMin: 1320, DaysOfWeekMask: 62,
             DateParity: DateParity.Odd,
@@ -195,7 +195,6 @@ public class AirportViewFormatTests
         Assert.Equal("16R", eval.DepRunways);
         Assert.Equal("16L", eval.ArrRunways);
         Assert.Equal("Config Nord", eval.Name);
-        Assert.Equal("preferenziale", eval.Note);
         Assert.Equal(5, eval.MaxTailwindKt);
         Assert.Equal(15, eval.MaxCrosswindKt);
         Assert.Equal(RunwaySurface.Wet, eval.Surface);

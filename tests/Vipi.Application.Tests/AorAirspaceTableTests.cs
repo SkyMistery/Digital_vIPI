@@ -29,14 +29,14 @@ public class AorAirspaceTableTests
         };
         var correzioni = new Dictionary<string, AorAirspaceEdit>
         {
-            [z1.SourceRef!] = new() { Class = "D", Note = "nota" },
+            [z1.SourceRef!] = new() { Class = "D" },
         };
 
         var righe = AorAirspaceTable.Build(new[] { "A_APP", "B_APP", "C_APP", "SENZA" }, forme, correzioni);
 
         Assert.Equal(new[] { "PESCARA CTR Z1", "PESCARA CTR Z2" }, righe.Select(r => r.Name).ToArray());
         Assert.Equal("D", righe[0].Class);
-        Assert.Equal("nota", righe[0].Note);
+        Assert.Null(righe[0].Note);
         Assert.Equal("C", righe[1].Class);          // dal file, normalizzata
         Assert.Null(righe[1].EditedClass);
         Assert.Equal("A_APP", righe[1].Callsign);   // il PRIMO settore che lo disegna: dà il colore al pallino

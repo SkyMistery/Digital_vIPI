@@ -16,7 +16,7 @@ public static class RegoleDiPista
     /// <summary>La riga in forma valutabile. Copia tutto: una colonna dimenticata qui è una regola che non
     /// si applica più, e non lo dice nessuno.</summary>
     public static RunwayRuleEval Valutabile(RunwayRuleRow r) =>
-        new(r.DepRunways, r.ArrRunways, r.Name, r.Note, r.MaxTailwindKt, r.MaxCrosswindKt, r.Surface,
+        new(r.DepRunways, r.ArrRunways, r.Name, r.MaxTailwindKt, r.MaxCrosswindKt, r.Surface,
             r.TimeFromLocalMin, r.TimeToLocalMin, r.DaysOfWeekMask, r.DateParity,
             r.DateFromMonthDay, r.DateToMonthDay);
 
