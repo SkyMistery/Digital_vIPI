@@ -35,6 +35,47 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
     }
 
     /// <summary>
+    /// Le sessioni contate, ristrette al filtro delle postazioni.
+    ///
+    /// <para>Il filtro si risolve prima in un elenco di nominativi <b>com'erano scritti</b> — sul database vero le
+    /// postazioni distinte sono circa duecento — e la query prende quelli: così la regola (tipo, luogo, rinomine) sta
+    /// in <see cref="StatsFilter.Matches"/> e non in una traduzione SQL per ogni provider.</para>
+    /// </summary>
+    private async Task<IQueryable<AtcSession>> ContateAsync(
+        int? userId, DateTimeOffset from, DateTimeOffset to, StatsFilter? filter, CancellationToken ct)
+    {
+        var q = Contate(userId, from, to);
+        if (filter is null || filter.IsEmpty) return q;
+
+        var tutti = await Contate(null, from, to).Select(s => s.Callsign).Distinct().ToListAsync(ct);
+        var ammesso = await AmmessoAsync(filter, from, to, ct);
+        var nominativi = tutti.Where(ammesso).ToList();
+        return q.Where(s => nominativi.Contains(s.Callsign));
+    }
+
+    /// <summary>L'ultimo filtro risolto. La pagina fa sei letture con lo stesso filtro e lo stesso istante: rinomine e
+    /// scali dell'ACC si leggono una volta. ⚠️ La chiave porta la finestra, quindi il caricamento dopo li rilegge.</summary>
+    private (StatsFilter Filtro, DateTimeOffset Da, DateTimeOffset A, Func<string, bool> Ammesso)? _risolto;
+
+    private async Task<Func<string, bool>> AmmessoAsync(
+        StatsFilter filter, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        if (_risolto is { } r && r.Filtro == filter && r.Da == from && r.A == to) return r.Ammesso;
+
+        var storia = await StoriaDeiNominativiAsync(ct);
+        var scali = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (filter.Where is { } dove && !filter.IsCallsign)
+            scali.UnionWith(await _db.Airports.AsNoTracking()
+                .Where(a => a.Acc!.Code == dove).Select(a => a.Icao).ToListAsync(ct));
+
+        // Anche il nominativo cercato può essere quello vecchio: un indirizzo salvato prima della rinomina.
+        var attuale = filter.IsCallsign ? filter with { Where = storia.Canonical(filter.Where!).ToUpperInvariant() } : filter;
+        Func<string, bool> ammesso = c => attuale.Matches(storia.Canonical(c.Trim()), scali);
+        _risolto = (filter, from, to, ammesso);
+        return ammesso;
+    }
+
+    /// <summary>
     /// 🔴 T-030 (revisione del 13 settembre 2026): il <b>riassunto mensile</b> delle sessioni già potate, per i mesi
     /// che cadono <b>interi</b> nella finestra. Si scriveva e non si leggeva mai: dopo la potatura il periodo
     /// lungo, la classifica e le posizioni perdevano i mesi vecchi, un po' di più ogni notte.
@@ -45,25 +86,29 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
     /// delle connessioni-lampo (ci sono confluite tutte).</para>
     /// </summary>
     private async Task<List<AtcMonthRollup>> RiassuntiAsync(
-        int? userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+        int? userId, DateTimeOffset from, DateTimeOffset to, StatsFilter? filter, CancellationToken ct)
     {
         var da = from.UtcDateTime;
         var a = to.UtcDateTime;
         var q = _db.AtcMonthRollups.AsNoTracking().Where(r => r.Month >= da && r.Month <= a);
         if (userId is { } vid) q = q.Where(r => r.UserId == vid);
-        return await q.ToListAsync(ct);
+        var righe = await q.ToListAsync(ct);
+        if (filter is null || filter.IsEmpty || righe.Count == 0) return righe;
+        var ammesso = await AmmessoAsync(filter, from, to, ct);
+        return righe.Where(r => ammesso(r.Callsign)).ToList();
     }
 
     public async Task<StatsTotals> TotalsAsync(
-        int? userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
+        int? userId, DateTimeOffset from, DateTimeOffset to,
+        StatsFilter? filter = null, CancellationToken ct = default)
     {
-        var q = Contate(userId, from, to);
+        var q = await ContateAsync(userId, from, to, filter, ct);
 
         // Un solo giro sul database: i turni sono il conteggio dei distinti, non una seconda query.
         var righe = await q
             .Select(s => new { s.ShiftKey, s.DurationSeconds, s.MovementCount, s.TrafficCount })
             .ToListAsync(ct);
-        var riassunti = await RiassuntiAsync(userId, from, to, ct);
+        var riassunti = await RiassuntiAsync(userId, from, to, filter, ct);
 
         return new StatsTotals(
             Sessions: righe.Count + riassunti.Sum(r => r.Sessions),
@@ -74,14 +119,15 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
     }
 
     public async Task<IReadOnlyList<StatsByKey>> ByPositionAsync(
-        int? userId, DateTimeOffset from, DateTimeOffset to, int limit = 20, CancellationToken ct = default)
+        int? userId, DateTimeOffset from, DateTimeOffset to, int limit = 20,
+        StatsFilter? filter = null, CancellationToken ct = default)
     {
         limit = Math.Max(1, limit);
 
         // ⚠️ La proiezione del raggruppamento va in un tipo ANONIMO, non nel record: EF non sa tradurre un
         // `GroupBy` che costruisce un record, e lancia a runtime — cioè con la pagina già aperta, non in
         // compilazione. Trovato aprendo la pagina davvero, ed è il motivo per cui questa classe ora ha i test.
-        var gruppi = Contate(userId, from, to)
+        var gruppi = (await ContateAsync(userId, from, to, filter, ct))
             .GroupBy(s => s.Callsign)
             .Select(g => new
             {
@@ -95,7 +141,7 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
         // Le sessioni portano il nominativo di ALLORA, e giustamente: dicono un fatto. Ma una postazione
         // rinominata a giugno non deve comparire come due righe che si dividono le ore. Si traduce in lettura.
         var storia = await StoriaDeiNominativiAsync(ct);
-        var riassunti = await RiassuntiAsync(userId, from, to, ct);
+        var riassunti = await RiassuntiAsync(userId, from, to, filter, ct);
         if (storia.IsEmpty && riassunti.Count == 0)
             return (await gruppi.Take(limit).ToListAsync(ct))
                 .Select(r => new StatsByKey(r.Key, r.Sessions, r.Seconds, r.Movements)).ToList();
@@ -127,15 +173,16 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
     }
 
     public async Task<IReadOnlyList<StatsByKey>> ByMonthAsync(
-        int? userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
+        int? userId, DateTimeOffset from, DateTimeOffset to,
+        StatsFilter? filter = null, CancellationToken ct = default)
     {
         // Il raggruppamento per mese si fa in memoria: le funzioni di data cambiano da un provider all'altro
         // (SQLite, Postgres, MariaDB) e qui le righe sono quelle di un anno di una persona, non un archivio.
-        var righe = await Contate(userId, from, to)
+        var righe = await (await ContateAsync(userId, from, to, filter, ct))
             .Select(s => new { s.StartUtc, s.DurationSeconds, s.MovementCount })
             .ToListAsync(ct);
 
-        var riassunti = await RiassuntiAsync(userId, from, to, ct);
+        var riassunti = await RiassuntiAsync(userId, from, to, filter, ct);
 
         return righe
             .Select(r => new StatsByKey(r.StartUtc.ToString("yyyy-MM"), 1, r.DurationSeconds, r.MovementCount))
@@ -201,12 +248,22 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
     }
 
     public async Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(
-        DateTimeOffset from, DateTimeOffset to, int limit = 20, CancellationToken ct = default)
+        DateTimeOffset from, DateTimeOffset to, int limit = 20,
+        StatsFilter? filter = null, StatsSort sort = StatsSort.Hours, CancellationToken ct = default) =>
+        (await ClassificaAsync(from, to, filter, sort, ct)).Take(Math.Max(1, limit)).ToList();
+
+    /// <summary>
+    /// Tutta la classifica, in ordine. ⚠️ Una sola per l'elenco e per la posizione (<see cref="RankAsync"/>): con due
+    /// ordinamenti la frase «sei 7° su…» e la riga evidenziata potrebbero dire due numeri diversi. A parità decidono
+    /// le ore e poi il VID, perché l'ordine non cambi da un caricamento all'altro.
+    /// </summary>
+    private async Task<List<ControllerRanking>> ClassificaAsync(
+        DateTimeOffset from, DateTimeOffset to, StatsFilter? filter, StatsSort sort, CancellationToken ct)
     {
-        var righe = await Contate(null, from, to)
+        var righe = await (await ContateAsync(null, from, to, filter, ct))
             .Select(s => new { s.UserId, s.ShiftKey, s.DurationSeconds, s.MovementCount })
             .ToListAsync(ct);
-        var riassunti = (await RiassuntiAsync(null, from, to, ct)).ToLookup(r => r.UserId);
+        var riassunti = (await RiassuntiAsync(null, from, to, filter, ct)).ToLookup(r => r.UserId);
 
         // T-030: i mesi riassunti sommano ore e movimenti; i turni no — il riassunto non ha la chiave del turno.
         var perVid = righe.ToLookup(r => r.UserId);
@@ -221,15 +278,22 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
                     mie.Sum(r => (long)r.DurationSeconds) + vecchie.Sum(r => r.Seconds),
                     mie.Sum(r => r.MovementCount) + vecchie.Sum(r => r.TrafficMoved));
             })
-            .OrderByDescending(r => r.Seconds)
-            .Take(Math.Max(1, limit))
+            .OrderByDescending(r => sort switch
+            {
+                StatsSort.Shifts => r.Shifts,
+                StatsSort.Movements => r.Movements,
+                _ => r.Seconds,
+            })
+            .ThenByDescending(r => r.Seconds)
+            .ThenBy(r => r.UserId)
             .ToList();
     }
 
     public async Task<IReadOnlyList<CoverageCell>> CoverageAsync(
-        int? userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
+        int? userId, DateTimeOffset from, DateTimeOffset to,
+        StatsFilter? filter = null, CancellationToken ct = default)
     {
-        var righe = await Contate(userId, from, to)
+        var righe = await (await ContateAsync(userId, from, to, filter, ct))
             .Select(s => new { s.StartUtc, s.EndUtc, s.DurationSeconds })
             .ToListAsync(ct);
 
@@ -463,25 +527,14 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
     }
 
     public async Task<StatsRank> RankAsync(
-        int userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
+        int userId, DateTimeOffset from, DateTimeOffset to,
+        StatsFilter? filter = null, StatsSort sort = StatsSort.Hours, CancellationToken ct = default)
     {
         // ⚠️ Tutta la classifica, non i primi venti: la posizione di chi è 47° esiste solo se si contano
-        // anche gli altri 46. Sono le sessioni di un anno di una divisione — poche migliaia di righe, e la
-        // proiezione porta due colonne.
-        var righe = await Contate(null, from, to)
-            .Select(s => new { s.UserId, Secondi = (long)s.DurationSeconds })
-            .ToListAsync(ct);
-        var riassunti = await RiassuntiAsync(null, from, to, ct);   // T-030
-
-        var perVid = righe
-            .Concat(riassunti.Select(r => new { r.UserId, Secondi = r.Seconds }))
-            .GroupBy(r => r.UserId)
-            .Select(g => new { Vid = g.Key, Secondi = g.Sum(r => r.Secondi) })
-            .OrderByDescending(r => r.Secondi)
-            .ToList();
-
-        var posizione = perVid.FindIndex(r => r.Vid == userId) + 1;   // FindIndex dà -1 se non c'è: 0 va bene
-        return new StatsRank(posizione, perVid.Count);
+        // anche gli altri 46. Sono le sessioni di un anno di una divisione — poche migliaia di righe.
+        var tutti = await ClassificaAsync(from, to, filter, sort, ct);
+        var posizione = tutti.FindIndex(r => r.UserId == userId) + 1;   // FindIndex dà -1 se non c'è: 0 va bene
+        return new StatsRank(posizione, tutti.Count);
     }
 
     public async Task<DateTimeOffset?> ArchiveStartAsync(int? userId, CancellationToken ct = default)

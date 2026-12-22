@@ -71,3 +71,19 @@ esistenti restano senza nome breve fino al prossimo accesso.
   orizzontale, mappa colorata (76/64/19/7/2 caselle per tono). Divisione in scuro 1280 px e chiaro 375 px, con
   nomi brevi inventati scritti nella copia: podio e classifica coi nomi, 26° in coda, «Mostra i primi 50» → 50
   righe, schede degli aeroporti allineate sul telefono.
+
+## 5. I filtri delle postazioni (S136, 22 dicembre 2026)
+
+Richiesta del committente: filtrare la pagina della divisione per tipo di postazione e per postazione, e vedere le
+classifiche di quelle sole. Approvati insieme il filtro per aeroporto o ACC e l'ordine della classifica.
+
+- **Un campo solo** per postazione, aeroporto e ACC: col trattino basso è un nominativo, senza è un luogo. Un ACC vale
+  i nominativi che cominciano col suo codice più quelli degli scali che ha in anagrafica **oggi**.
+- **Il tipo si legge dal nominativo**, non da `AtcSession.Position` che può mancare; AFIS sta con TWR e DEP con APP, come
+  nei colori.
+- **Il filtro vale per tutta la pagina** tranne il traffico degli aeroporti, che misura i campi e non chi controllava.
+- **La regola sta in `StatsFilter.Matches`**, non in SQL: la query riceve l'elenco dei nominativi ammessi (circa
+  duecento distinti sul database vero). Le rinomine si traducono prima, quindi le ore fatte col nome vecchio contano.
+- **Elenco e posizione** escono dalla stessa classifica (`ClassificaAsync`), con le ore e poi il VID a spareggio.
+- ⚠️ Per turni, i mesi oltre i dodici restano fuori: il riassunto mensile non ha la chiave del turno (T-030).
+- **Chi vede che cosa non cambia**: classifica pubblica o staff, come prima.

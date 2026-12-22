@@ -3064,6 +3064,21 @@
   - Test: Ui 2139 → 2142 (`SezioniDaScrivereDocumentiTests`, rossi prima). Provato a schermo su DB nuovo (LIRQ, LIRP
     inventati): riga aperta, facoltativa che toglie una sezione, nome e «scrivi →» che aprono l'editor sulla sezione,
     375 px. Non visti: dati veri, una vIPI di ACC a blocchi dal vivo.
+- 🟢 **S136** (22-dic, committente in chat: «nelle statistiche atc, quelle di tutta la divisione, dai la possibilità di
+  filtrare per tipo di postazione […] e per postazione […] Se hai altre idee proponile pure»; approvati anche il filtro
+  per aeroporto o ACC e l'ordine della classifica). Ramo `fix/statistiche-filtri`, da `main` e non da S135, perché possa
+  uscire senza la sua migrazione. Carta `2026-09-30-statistiche-nuova-grafica.md` §5.
+  - Sotto i periodi: chip del tipo (DEL, GND, TWR con AFIS, APP con DEP, CTR, FSS) e un campo solo che prende una
+    postazione (`LIRF_TWR`), un aeroporto (`LIRF`) o un ACC coi suoi scali (`LIRR`). Vale per numeri, mesi, tipi,
+    copertura, classifica, «sei n° su…» e postazioni; non per il traffico degli aeroporti (staff). Ogni postazione
+    dell'elenco apre la sua classifica. Tutto sta nell'indirizzo (`t`, `c`, `o`).
+  - Classifica per ore, turni o movimenti. Elenco e posizione vengono ora da una derivazione sola (`ClassificaAsync`).
+  - Regola in `StatsFilter` (`Vipi.Application`, codice comune); le rinomine e i mesi riassunti seguono il filtro.
+    Niente migrazione, niente `deploy/`.
+  - Test: Infrastructure +5, Ui +4. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
+    375 px. Non visti: dati veri, la tendina dei suggerimenti aperta.
+  - Proposte non fatte, da decidere: «le tue posizioni» nella pagina personale, il primo di ogni postazione, la
+    classifica del mese.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

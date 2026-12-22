@@ -58,23 +58,33 @@ public class StatsDivisionPageTests : TestContext
         /// <summary>Quante volte sono stati chiesti i totali: dice se la pagina è tornata a leggere.</summary>
         public int Letture { get; private set; }
 
-        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default)
+        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default)
         {
             Letture++;
             return Task.FromResult(new StatsTotals(0, 0, 0, 0, 0));
         }
-        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => Vuoto<StatsByKey>();
-        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Vuoto<StatsByKey>();
+        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<StatsByKey>();
+        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsSessionRow>> SessionsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 50, CancellationToken ct = default) => Vuoto<StatsSessionRow>();
         public Task<StatsSessionDetail?> SessionAsync(long id, CancellationToken ct = default) => Task.FromResult<StatsSessionDetail?>(null);
         public IReadOnlyList<ControllerRanking> Classifica { get; set; } = Array.Empty<ControllerRanking>();
-        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => Task.FromResult(Classifica);
-        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Vuoto<CoverageCell>();
+        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) 
+        {
+            ClassificaChiesta = (fi, so);
+            return Task.FromResult(Classifica);
+        }
+        public (StatsFilter? Filtro, StatsSort Ordine) ClassificaChiesta { get; private set; }
+        public (StatsFilter? Filtro, StatsSort Ordine) PosizioneChiesta { get; private set; }
+        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<CoverageCell>();
         public Task<IReadOnlyList<StatsByKey>> TopAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsByKey>> ManagedAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsByKey>> TopAircraftAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<StatsStreak> StreakAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(new StatsStreak(0, 0, null));
-        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(new StatsRank(0, 3));
+        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) 
+        {
+            PosizioneChiesta = (fi, so);
+            return Task.FromResult(new StatsRank(0, 3));
+        }
         public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => Task.FromResult<DateTimeOffset?>(null);
 
         private static Task<IReadOnlyList<T>> Vuoto<T>() => Task.FromResult<IReadOnlyList<T>>(Array.Empty<T>());
@@ -304,5 +314,56 @@ public class StatsDivisionPageTests : TestContext
         Assert.Equal(11, righe.Count);
         Assert.Contains("rank-me", righe.Last().ClassName);
         Assert.Contains("…26", righe.Last().TextContent);
+    }
+
+    // ---- I filtri delle postazioni (22 dicembre 2026) -----------------------------------------------------
+
+    private IRenderedComponent<StatsDivisionPage> RenderSu(string query)
+    {
+        var cut = Render(staff: false, classificaPubblica: true, new NessunaLetturaAeroporti());
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>()
+            .NavigateTo("http://localhost/services/stats/division?" + query);
+        return cut;
+    }
+
+    [Fact]
+    public void Il_filtro_e_l_ordine_dell_indirizzo_arrivano_alla_classifica_e_alla_posizione()
+    {
+        RenderSu("t=twr&c=lirf_twr&o=movements");
+
+        Assert.Equal((new StatsFilter("TWR", "LIRF_TWR"), StatsSort.Movements), _archivio.ClassificaChiesta);
+        Assert.Equal(_archivio.ClassificaChiesta, _archivio.PosizioneChiesta);
+    }
+
+    [Fact]
+    public void Un_filtro_senza_senso_si_ignora()
+    {
+        RenderSu("t=PIPPO&c=%3Cb%3E&o=99");
+        Assert.Equal((new StatsFilter(null, null), StatsSort.Hours), _archivio.ClassificaChiesta);
+    }
+
+    [Fact]
+    public void Le_chip_si_conservano_a_vicenda_e_un_altro_tipo_fa_cadere_la_postazione()
+    {
+        var cut = RenderSu("p=30&c=LIRF_TWR&o=shifts");
+        var chip = cut.FindAll("nav.chipbar a.chip-link").ToDictionary(a => a.TextContent.Trim(), a => a.GetAttribute("href")!);
+
+        Assert.Equal("/services/stats/division?p=90&c=LIRF_TWR&o=shifts", chip["Stats_P90"]);
+        Assert.Equal("/services/stats/division?p=30&t=TWR&c=LIRF_TWR&o=shifts", chip["TWR"]);
+        Assert.Equal("/services/stats/division?p=30&t=APP&o=shifts", chip["APP"]);
+        Assert.Equal("/services/stats/division?p=30&c=LIRF_TWR", chip["Stats_Hours"]);
+    }
+
+    [Fact]
+    public void Scrivere_una_postazione_porta_alla_sua_classifica()
+    {
+        var cut = RenderSu("p=30&t=APP");
+        cut.Find(".pos-find input").Input(" lirf_twr ");
+        cut.Find(".pos-find button").Click();
+
+        // Il tipo acceso era un altro: vince la postazione scritta.
+        Assert.EndsWith("?p=30&c=LIRF_TWR",
+            Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri);
+        Assert.Equal(new StatsFilter(null, "LIRF_TWR"), _archivio.ClassificaChiesta.Filtro);
     }
 }

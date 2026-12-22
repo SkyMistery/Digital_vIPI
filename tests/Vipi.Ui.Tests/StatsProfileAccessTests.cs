@@ -62,18 +62,18 @@ public class StatsProfileAccessTests : TestContext
     {
         private static T Boom<T>() => throw new InvalidOperationException("query eseguita: la guardia è arrivata tardi");
 
-        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Boom<Task<StatsTotals>>();
-        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
-        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
+        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Boom<Task<StatsTotals>>();
+        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
+        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
         public Task<IReadOnlyList<StatsSessionRow>> SessionsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 50, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsSessionRow>>>();
         public Task<StatsSessionDetail?> SessionAsync(long id, CancellationToken ct = default) => Boom<Task<StatsSessionDetail?>>();
-        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => Boom<Task<IReadOnlyList<ControllerRanking>>>();
-        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Boom<Task<IReadOnlyList<CoverageCell>>>();
+        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) => Boom<Task<IReadOnlyList<ControllerRanking>>>();
+        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Boom<Task<IReadOnlyList<CoverageCell>>>();
         public Task<IReadOnlyList<StatsByKey>> TopAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
         public Task<IReadOnlyList<StatsByKey>> ManagedAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
         public Task<IReadOnlyList<StatsByKey>> TopAircraftAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Boom<Task<IReadOnlyList<StatsByKey>>>();
         public Task<StatsStreak> StreakAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Boom<Task<StatsStreak>>();
-        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Boom<Task<StatsRank>>();
+        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) => Boom<Task<StatsRank>>();
         public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => Boom<Task<DateTimeOffset?>>();
     }
 
@@ -82,22 +82,22 @@ public class StatsProfileAccessTests : TestContext
     {
         public List<int?> VidChiesti { get; } = new();
 
-        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default)
+        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default)
         {
             VidChiesti.Add(u);
             return Task.FromResult(new StatsTotals(0, 0, 0, 0, 0));
         }
-        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => Vuoto<StatsByKey>();
-        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Vuoto<StatsByKey>();
+        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<StatsByKey>();
+        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsSessionRow>> SessionsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 50, CancellationToken ct = default) => Vuoto<StatsSessionRow>();
         public Task<StatsSessionDetail?> SessionAsync(long id, CancellationToken ct = default) => Task.FromResult<StatsSessionDetail?>(null);
-        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => Vuoto<ControllerRanking>();
-        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Vuoto<CoverageCell>();
+        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) => Vuoto<ControllerRanking>();
+        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<CoverageCell>();
         public Task<IReadOnlyList<StatsByKey>> TopAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsByKey>> ManagedAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsByKey>> TopAircraftAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<StatsStreak> StreakAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(new StatsStreak(0, 0, null));
-        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(new StatsRank(0, 0));
+        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) => Task.FromResult(new StatsRank(0, 0));
         public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => Task.FromResult<DateTimeOffset?>(null);
 
         private static Task<IReadOnlyList<T>> Vuoto<T>() => Task.FromResult<IReadOnlyList<T>>(Array.Empty<T>());
@@ -291,17 +291,17 @@ public class StatsProfileAccessTests : TestContext
                     7200, 0, 0, 0, 1),
                 Array.Empty<StatsTrafficRow>(), Array.Empty<StatsRunwayRow>()));
 
-        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => _vuoto.TotalsAsync(u, f, t, ct);
-        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => _vuoto.ByPositionAsync(u, f, t, l, ct);
-        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => _vuoto.ByMonthAsync(u, f, t, ct);
+        public Task<StatsTotals> TotalsAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => _vuoto.TotalsAsync(u, f, t, fi, ct);
+        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, CancellationToken ct = default) => _vuoto.ByPositionAsync(u, f, t, l, fi, ct);
+        public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => _vuoto.ByMonthAsync(u, f, t, fi, ct);
         public Task<IReadOnlyList<StatsSessionRow>> SessionsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 50, CancellationToken ct = default) => _vuoto.SessionsAsync(u, f, t, l, ct);
-        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, CancellationToken ct = default) => _vuoto.TopControllersAsync(f, t, l, ct);
-        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => _vuoto.CoverageAsync(u, f, t, ct);
+        public Task<IReadOnlyList<ControllerRanking>> TopControllersAsync(DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) => _vuoto.TopControllersAsync(f, t, l, fi, so, ct);
+        public Task<IReadOnlyList<CoverageCell>> CoverageAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => _vuoto.CoverageAsync(u, f, t, fi, ct);
         public Task<IReadOnlyList<StatsByKey>> TopAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => _vuoto.TopAirportsAsync(u, f, t, l, ct);
         public Task<IReadOnlyList<StatsByKey>> ManagedAirportsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => _vuoto.ManagedAirportsAsync(u, f, t, l, ct);
         public Task<IReadOnlyList<StatsByKey>> TopAircraftAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 15, CancellationToken ct = default) => _vuoto.TopAircraftAsync(u, f, t, l, ct);
         public Task<StatsStreak> StreakAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => _vuoto.StreakAsync(u, f, t, ct);
-        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => _vuoto.RankAsync(u, f, t, ct);
+        public Task<StatsRank> RankAsync(int u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, StatsSort so = StatsSort.Hours, CancellationToken ct = default) => _vuoto.RankAsync(u, f, t, fi, so, ct);
         public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => _vuoto.ArchiveStartAsync(u, ct);
     }
 

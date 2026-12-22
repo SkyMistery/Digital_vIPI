@@ -2937,6 +2937,19 @@
   <data name="Stats_ShowAllAirports" xml:space="preserve"><value>Mostra tutti i {0}</value></data>
   <data name="Stats_YouAre" xml:space="preserve"><value>La riga evidenziata sei tu: {0}° su {1}.</value></data>
   <data name="Stats_NamesHint" xml:space="preserve"><value>Il nome compare per chi è entrato nel sito almeno una volta; gli altri restano col VID.</value></data>
+  <data name="Stats_FilterType" xml:space="preserve"><value>Tipo di postazione</value></data>
+  <data name="Stats_FilterAllTypes" xml:space="preserve"><value>Tutti i tipi</value></data>
+  <data name="Stats_FilterWhere" xml:space="preserve"><value>Postazione, aeroporto o ACC</value></data>
+  <data name="Stats_FilterWherePlaceholder" xml:space="preserve"><value>LIRF_TWR, LIRF, LIRR…</value></data>
+  <data name="Stats_FilterWhole" xml:space="preserve"><value>Tutta {0}</value></data>
+  <data name="Stats_FilterApply" xml:space="preserve"><value>Filtra</value></data>
+  <data name="Stats_FilterClear" xml:space="preserve"><value>Togli i filtri</value></data>
+  <data name="Stats_FilterHint" xml:space="preserve"><value>Una postazione (LIRF_TWR), un aeroporto (LIRF) o un ACC coi suoi scali (LIRR). Vale per tutta la pagina, tranne il traffico degli aeroporti.</value></data>
+  <data name="Stats_SortBy" xml:space="preserve"><value>Ordina per</value></data>
+  <data name="Stats_TopByShifts" xml:space="preserve"><value>Classifica per turni</value></data>
+  <data name="Stats_TopByMovements" xml:space="preserve"><value>Classifica per movimenti</value></data>
+  <data name="Stats_RankingEmpty" xml:space="preserve"><value>Nessun turno in questo periodo con questo filtro.</value></data>
+  <data name="Stats_PositionRanking" xml:space="preserve"><value>Classifica di {0}</value></data>
   <data name="Stats_StaffTools" xml:space="preserve"><value>Strumenti dello staff</value></data>
   <data name="Stats_RankOf" xml:space="preserve"><value>su {0} in divisione · per ore</value></data>
   <data name="Stats_AvgDivision" xml:space="preserve"><value>media della divisione {0}</value></data>

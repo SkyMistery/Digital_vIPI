@@ -62,6 +62,36 @@
     }
     else
     {
+        @* I filtri delle postazioni (22 dicembre 2026): valgono per tutto quel che c'è sotto, tranne gli aeroporti
+           dello staff, che misurano il traffico dei campi e non chi controllava. Un campo solo per postazione,
+           aeroporto e ACC: quel che ci si scrive dice da sé che cos'è (`StatsFilter`). *@
+        <section class="sx-card sx-block sx-filtri">
+            <StatsChipBar Voci="_chipTipi" Titolo="@L["Stats_FilterType"].Value" />
+            <div class="pos-find">
+                <CampoTesto type="search" list="postazioni-note" autocapitalize="characters" spellcheck="false"
+                       placeholder="@L["Stats_FilterWherePlaceholder"]" aria-label="@L["Stats_FilterWhere"]"
+                       Valore="@_dove" OnInput="ScriveDove" OnKeyDown="TastoNelDove" />
+                <datalist id="postazioni-note">
+                    @foreach (var l in _luoghi)
+                    {
+                        <option value="@l">@L["Stats_FilterWhole", l]</option>
+                    }
+                    @foreach (var n in _nominativi)
+                    {
+                        <option value="@n"></option>
+                    }
+                </datalist>
+                <button type="button" class="btn primary" @onclick="ApplicaDove">
+                    <Icon Name="search" Size="15" /> @L["Stats_FilterApply"]
+                </button>
+                @if (!_filtro.IsEmpty)
+                {
+                    <a class="btn ghost" href="@Indirizzo(new StatsFilter(null, null))">@L["Stats_FilterClear"]</a>
+                }
+            </div>
+            <p class="muted">@L["Stats_FilterHint"]</p>
+        </section>
+
         <div class="kpi-grid">
             <StatsKpi Valore="@StatsView.Ore(_totali?.Seconds ?? 0)" Unita="h" Etichetta="@L["Stats_Hours"].Value"
                       Nota="@L["Stats_PerController", _mediaOre].Value" />
@@ -72,7 +102,7 @@
             <StatsKpi Valore="@_controllori.ToString()" Etichetta="@L["Stats_Controllers"].Value"
                       Nota="@L["Stats_ControllersHint"].Value" />
             <StatsKpi Valore="@_durataMedia" Etichetta="@L["Stats_AvgShift"].Value"
-                      Nota="@L["Stats_AllPositionsHint"].Value" />
+                      Nota="@(_filtro.IsEmpty ? L["Stats_AllPositionsHint"].Value : NomeDelFiltro)" />
         </div>
 
         @* ⚠️ Guardia PROPRIA, e non basta essere dentro il ramo «_puoVedere»: questa pagina la aprono anche i
@@ -216,7 +246,10 @@
 
         <section class="sx-card sx-block">
             <div class="sx-head">
-                <h2 class="sx-h">@L["Stats_TopControllers"]</h2>
+                <h2 class="sx-h">
+                    @L[TitoloClassifica]
+                    @if (!_filtro.IsEmpty) { <text>@(" ")<span class="sx-tag">@NomeDelFiltro</span></text> }
+                </h2>
                 @* ⚠️ Solo allo staff, perché solo lo staff può APRIRE quel che questo campo trova: mostrarlo a
                    tutti vorrebbe dire offrire una porta che si chiude in faccia. Non è comunque una guardia — la
                    guardia sta nella pagina di destinazione, insieme alla riga di audit — è il modo di arrivarci
@@ -248,7 +281,13 @@
                 </p>
             }
 
-            @if (_classifica.Count > 0)
+            <StatsChipBar Voci="_chipOrdine" Titolo="@L["Stats_SortBy"].Value" />
+
+            @if (_classifica.Count == 0)
+            {
+                <p class="muted">@L["Stats_RankingEmpty"]</p>
+            }
+            else
             {
                 <div class="podium">
                     @for (var i = 0; i < Math.Min(3, _classifica.Count); i++)
@@ -258,7 +297,8 @@
                             <span class="pos">@(i + 1)</span>
                             <div>
                                 <div class="who">@Controllore(c.UserId)</div>
-                                <div class="what">@StatsView.Ore(c.Seconds) h · @c.Shifts @L["Stats_Shifts"]</div>
+                                <div class="what">@StatsView.Ore(c.Seconds) h · @(_ordine == StatsSort.Movements
+                                    ? $"{c.Movements} {L["Stats_Movements"]}" : $"{c.Shifts} {L["Stats_Shifts"]}")</div>
                             </div>
                         </div>
                     }
@@ -283,10 +323,10 @@
                             <tr class="@(mia ? "rank-me" : "")">
                                 <td data-l="#">@(staccata ? "…" : "")@(i + 1)</td>
                                 <td data-l="@L["Stats_Controller"]">@Controllore(c.UserId)</td>
-                                <td class="cb" data-l="@L["Stats_Hours"]"
-                                    style="--cb:@StatsView.Quota(c.Seconds, _maxOre)">@StatsView.Ore(c.Seconds)</td>
-                                <td data-l="@L["Stats_Shifts"]">@c.Shifts</td>
-                                <td data-l="@L["Stats_Movements"]">@c.Movements</td>
+                                @* La barra sta nella colonna che ordina: altrove direbbe un'altra classifica. *@
+                                <td class="@Barra(StatsSort.Hours)" data-l="@L["Stats_Hours"]" style="@Lunga(StatsSort.Hours, c.Seconds)">@StatsView.Ore(c.Seconds)</td>
+                                <td class="@Barra(StatsSort.Shifts)" data-l="@L["Stats_Shifts"]" style="@Lunga(StatsSort.Shifts, c.Shifts)">@c.Shifts</td>
+                                <td class="@Barra(StatsSort.Movements)" data-l="@L["Stats_Movements"]" style="@Lunga(StatsSort.Movements, c.Movements)">@c.Movements</td>
                             </tr>
                         }
                     </tbody>
@@ -316,7 +356,7 @@
                 @foreach (var r in _tuttePostazioniVisibili ? _perPostazione : _perPostazione.Take(10))
                 {
                     <li class="sx-hr">
-                        <span class="k">@r.Key</span>
+                        <a class="k" href="@Indirizzo(new StatsFilter(null, r.Key))" title="@L["Stats_PositionRanking", r.Key]">@r.Key</a>
                         <span class="sx-bar"><i class="@StatsView.PosClass(r.Key)" style="width:@StatsView.Quota(r.Seconds, _maxOrePostazione)"></i></span>
                         <span class="v">@StatsView.Ore(r.Seconds) h</span>
                         <span class="d">@L["Stats_PositionDetail", r.Sessions, r.Movements]</span>
@@ -379,6 +419,26 @@
     /// <summary>Gruppo di aeroporti scelto dall'indirizzo (<c>?g=LIRR</c>). Vuoto = tutti.</summary>
     [SupplyParameterFromQuery(Name = "g")] public string? G { get; set; }
 
+    /// <summary>Tipo di postazione (<c>?t=TWR</c>) e nominativo o luogo (<c>?c=LIRF_TWR</c>, <c>?c=LIRF</c>).</summary>
+    [SupplyParameterFromQuery(Name = "t")] public string? T { get; set; }
+    [SupplyParameterFromQuery(Name = "c")] public string? C { get; set; }
+
+    /// <summary>Ordine della classifica (<c>?o=shifts</c>, <c>?o=movements</c>); vuoto = per ore.</summary>
+    [SupplyParameterFromQuery(Name = "o")] public string? O { get; set; }
+
+    private StatsFilter _filtro = new(null, null);
+    private StatsSort _ordine;
+    private string _periodoChiave = "";
+    private string? _gruppo;
+    private IReadOnlyList<StatsChipBar.Voce> _chipTipi = Array.Empty<StatsChipBar.Voce>();
+    private IReadOnlyList<StatsChipBar.Voce> _chipOrdine = Array.Empty<StatsChipBar.Voce>();
+
+    /// <summary>I suggerimenti del campo: i luoghi e i nominativi con almeno un turno nel periodo, del tipo scelto.</summary>
+    private IReadOnlyList<string> _luoghi = Array.Empty<string>(), _nominativi = Array.Empty<string>();
+
+    /// <summary>Quel che c'è scritto nel campo della postazione, com'è stato scritto.</summary>
+    private string _dove = "";
+
     private StatsTotals? _totali;
     private IReadOnlyList<ControllerRanking> _classifica = Array.Empty<ControllerRanking>();
     private IReadOnlyList<StatsByKey> _perPostazione = Array.Empty<StatsByKey>();
@@ -395,7 +455,7 @@
     private DateTime? _deciso;
     private int _decisoDa;
     private int? _io;
-    private double _maxOre, _maxOrePostazione, _maxMovimentiAeroporto, _totaleFette;
+    private double _maxClassifica, _maxOrePostazione, _maxMovimentiAeroporto, _totaleFette;
     private int _controllori;
 
     /// <summary>La propria posizione: la riga evidenziata e la frase sotto la classifica.</summary>
@@ -459,7 +519,7 @@
     /// </summary>
     protected override async Task OnParametersSetAsync()
     {
-        var chiave = $"{P}|{G}";
+        var chiave = $"{P}|{G}|{T}|{C}|{O}";
         if (_caricato == chiave) return;
 
         _caricato = chiave;
@@ -479,7 +539,14 @@
         _inCorso = true;
         // ⚠️ `InFilaAsync` non è la sentinella qui sopra e non la sostituisce: quella decide CHI entra,
         // questa fa sapere alla chiusura che c'è qualcuno dentro da aspettare. Vedi ScopeProprioCheAspetta.
-        try { await InFilaAsync(LeggiAsync); }
+        // Un filtro premuto durante un giro lento cambia la chiave e trova la porta chiusa: si rilegge in coda,
+        // o l'indirizzo direbbe LIRF_TWR e i numeri sarebbero ancora quelli di prima.
+        try
+        {
+            string? letto;
+            do { letto = _caricato; await InFilaAsync(LeggiAsync); }
+            while (letto != _caricato);
+        }
         finally { _inCorso = false; }
     }
 
@@ -499,31 +566,47 @@
         // Le due file di chip si tengono a vicenda: cambiare il periodo non deve far perdere il gruppo
         // scelto, e viceversa. Sono link, e la pagina resta leggibile dall'indirizzo.
         var gruppo = string.IsNullOrWhiteSpace(G) ? null : G.Trim().ToUpperInvariant();
+        _periodoChiave = periodo.Key;
+        _gruppo = gruppo;
+        _filtro = StatsFilter.Parse(T, C);
+        _ordine = Enum.TryParse<StatsSort>(O, ignoreCase: true, out var ordine) && Enum.IsDefined(ordine) ? ordine : StatsSort.Hours;
+        _dove = _filtro.Where ?? "";
         _periodi = StatsView.Periods
             .Select(p => new StatsChipBar.Voce(
-                L[p.LabelKey], Indirizzo(p.Key, gruppo), p.Key == periodo.Key))
+                L[p.LabelKey], Indirizzo(p.Key, gruppo, _filtro, _ordine), p.Key == periodo.Key))
+            .ToList();
+        _chipTipi = new[] { new StatsChipBar.Voce(L["Stats_FilterAllTypes"], Indirizzo(_filtro with { Type = null }), _filtro.Type is null) }
+            .Concat(StatsFilter.Types.Select(t => new StatsChipBar.Voce(t, Indirizzo(ColTipo(t)), _filtro.Type == t)))
+            .ToList();
+        _chipOrdine = new[] { (StatsSort.Hours, "Stats_Hours"), (StatsSort.Shifts, "Stats_Shifts"), (StatsSort.Movements, "Stats_Movements") }
+            .Select(x => new StatsChipBar.Voce(L[x.Item2], Indirizzo(periodo.Key, gruppo, _filtro, x.Item1), _ordine == x.Item1))
             .ToList();
 
         var a = DateTimeOffset.UtcNow;
         var da = a.AddDays(-periodo.Days);
 
-        _totali = await Stats.TotalsAsync(null, da, a);
-        _classifica = await Stats.TopControllersAsync(da, a, limit: 50);
+        _totali = await Stats.TotalsAsync(null, da, a, _filtro);
+        _classifica = await Stats.TopControllersAsync(da, a, limit: 50, _filtro, _ordine);
         // Venti righe in tabella, ma la ciambella sul totale vero (vedi la stessa nota in StatsHome).
-        _tuttePostazioni = await Stats.ByPositionAsync(null, da, a, limit: 500);
+        var ovunque = await Stats.ByPositionAsync(null, da, a, limit: 500);
+        _tuttePostazioni = _filtro.IsEmpty ? ovunque : await Stats.ByPositionAsync(null, da, a, limit: 500, _filtro);
+        _nominativi = ovunque.Select(p => p.Key)
+            .Where(k => _filtro.Type is null || StatsFilter.TypeOf(k) == _filtro.Type)
+            .OrderBy(k => k, StringComparer.Ordinal).ToList();
+        _luoghi = _nominativi.Select(StatsFilter.PlaceOf).Distinct().ToList();
         _perPostazione = _tuttePostazioni.Take(20).ToList();
 
         // Quanti controllori hanno almeno un turno: la classifica è tagliata ai primi cinquanta e non lo sa.
-        _rango = await Stats.RankAsync(_io ?? 0, da, a);
+        _rango = await Stats.RankAsync(_io ?? 0, da, a, _filtro, _ordine);
         _controllori = _rango.Total;
         var perTesta = Math.Max(1, _controllori);
         _mediaOre = StatsView.Ore(_totali!.Seconds / perTesta);
         _mediaTurni = Math.Round(_totali!.Shifts / (double)perTesta).ToString("0");
         _mediaMovimenti = (_totali!.Movements / (double)perTesta).ToString("0.#");
         _durataMedia = _totali!.Shifts > 0 ? StatsView.Durata((int)(_totali.Seconds / _totali.Shifts)) : "—";
-        _griglia = await Stats.CoverageAsync(null, da, a);
+        _griglia = await Stats.CoverageAsync(null, da, a, _filtro);
 
-        var perMese = await Stats.ByMonthAsync(null, da, a);
+        var perMese = await Stats.ByMonthAsync(null, da, a, _filtro);
         _barreMesi = perMese
             .Select(m => new StatsBar(
                 StatsView.Mese(m.Key), m.Seconds / 3600.0,
@@ -548,7 +631,12 @@
         _noti = await Roster.GetDisplayNamesAsync(_classifica.Select(c => c.UserId).ToList());
         _nomi = await Accessi.NomiBreviAsync(_classifica.Select(c => c.UserId).ToList());
 
-        _maxOre = _classifica.Count == 0 ? 0 : _classifica.Max(c => c.Seconds);
+        _maxClassifica = _classifica.Count == 0 ? 0 : _classifica.Max(c => _ordine switch
+        {
+            StatsSort.Shifts => c.Shifts,
+            StatsSort.Movements => c.Movements,
+            _ => (double)c.Seconds,
+        });
         _maxOrePostazione = _perPostazione.Count == 0 ? 0 : _perPostazione.Max(r => r.Seconds);
 
         // ⚠️ Il traffico dei campi si legge SOLO per lo staff, e la guardia sta qui — prima della query —
@@ -557,9 +645,9 @@
         if (!Authz.IsDivisionStaff) return;
 
         var elenco = await Aeroporti.GroupsAsync();
-        _gruppi = new[] { new StatsChipBar.Voce(L["Stats_AirportsAll"], Indirizzo(periodo.Key, null), gruppo is null) }
+        _gruppi = new[] { new StatsChipBar.Voce(L["Stats_AirportsAll"], Indirizzo(periodo.Key, null, _filtro, _ordine), gruppo is null) }
             .Concat(elenco.Select(x => new StatsChipBar.Voce(
-                $"{x.Code} ({x.Airports})", Indirizzo(periodo.Key, x.Code), x.Code == gruppo)))
+                $"{x.Code} ({x.Airports})", Indirizzo(periodo.Key, x.Code, _filtro, _ordine), x.Code == gruppo)))
             .ToList();
 
         _aeroporti = await Aeroporti.ByAirportAsync(da, a, gruppo);
@@ -587,11 +675,51 @@
         </span>
     </span>;
 
-    /// <summary>L'indirizzo della pagina con periodo e gruppo insieme: le chip non si cancellano a vicenda.</summary>
-    private static string Indirizzo(string periodo, string? gruppo) =>
-        gruppo is null
-            ? $"/services/stats/division?p={periodo}"
-            : $"/services/stats/division?p={periodo}&g={gruppo}";
+    /// <summary>L'indirizzo della pagina con tutte le scelte insieme: le chip non si cancellano a vicenda.</summary>
+    private static string Indirizzo(string periodo, string? gruppo, StatsFilter filtro, StatsSort ordine) =>
+        $"/services/stats/division?p={periodo}"
+        + (gruppo is null ? "" : $"&g={Uri.EscapeDataString(gruppo)}")
+        + (filtro.Type is null ? "" : $"&t={filtro.Type}")
+        + (filtro.Where is null ? "" : $"&c={filtro.Where}")
+        + (ordine == StatsSort.Hours ? "" : $"&o={ordine.ToString().ToLowerInvariant()}");
+
+    /// <summary>La stessa pagina com'è adesso, con un altro filtro.</summary>
+    private string Indirizzo(StatsFilter filtro) => Indirizzo(_periodoChiave, _gruppo, filtro, _ordine);
+
+    /// <summary>Il filtro con un altro tipo. Una postazione di un altro tipo cade: «LIRF_TWR fra gli APP» è sempre vuoto.</summary>
+    private StatsFilter ColTipo(string tipo) =>
+        _filtro.IsCallsign && StatsFilter.TypeOf(_filtro.Where!) != tipo
+            ? new StatsFilter(tipo, null)
+            : _filtro with { Type = tipo };
+
+    private string NomeDelFiltro => string.Join(" · ", new[] { _filtro.Where, _filtro.Type }.Where(x => x is not null));
+
+    private string TitoloClassifica => _ordine switch
+    {
+        StatsSort.Shifts => "Stats_TopByShifts",
+        StatsSort.Movements => "Stats_TopByMovements",
+        _ => "Stats_TopControllers",
+    };
+
+    private string? Barra(StatsSort colonna) => colonna == _ordine ? "cb" : null;
+    private string? Lunga(StatsSort colonna, double valore) =>
+        colonna == _ordine ? $"--cb:{StatsView.Quota(valore, _maxClassifica)}" : null;
+
+    private void ScriveDove(ChangeEventArgs e) => _dove = e.Value?.ToString() ?? "";
+
+    private void TastoNelDove(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") ApplicaDove();
+    }
+
+    /// <summary>Cambia l'indirizzo, e l'indirizzo rilegge i numeri: la stessa strada delle chip. Vuoto = ovunque.</summary>
+    private void ApplicaDove()
+    {
+        var scelto = StatsFilter.Parse(null, _dove);
+        // La postazione scritta vince sul tipo acceso, se non vanno d'accordo.
+        var tipo = scelto.IsCallsign && StatsFilter.TypeOf(scelto.Where!) != _filtro.Type ? null : _filtro.Type;
+        Nav.NavigateTo(Indirizzo(scelto with { Type = tipo }));
+    }
 
     /// <summary>Quel che è stato scritto nel campo, com'è stato scritto.</summary>
     private string _cercato = "";
