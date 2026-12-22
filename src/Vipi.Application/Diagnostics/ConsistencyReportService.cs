@@ -635,8 +635,16 @@ public sealed class ConsistencyReportService : IConsistencyReportService
                 // committente: «Ginevra si gestisce lo spazio aereo svizzero, WS2 quello italiano più Lugano».
                 // Le forme di confine si sovrappongono, ma chiusa la radice italiana il traffico non passa
                 // all'estero: UNICOM è la risposta giusta, come per le radici estere qui sopra.
+                //
+                // 🔴 E vale fra ACC italiani (S140, 22 dicembre 2026): in produzione `LIBB_ES_CTR → LIRR_NC_CTR`,
+                // `LIRR_NE_CTR` e `LIRR_TS_CTR` tenevano la salute in Degraded. Il committente: chiuso Brindisi il
+                // traffico «va su UNICOM», non a Roma. `Risolvi` preferisce già l'ACC del ricevente: se la risposta è
+                // di un altro, dentro casa quel punto non lo copre nessuno. Chi vuole il contrario lo dichiara con un
+                // ripiego, e allora la catena non finisce su UNICOM e qui non si arriva.
                 if (rinvio.AccDi(chiAltro.TargetCallsign!) is { } accAltro
-                    && Aor.HierarchyRules.IsForeignCode(accAltro, prefissiDivisione)) continue;
+                    && (Aor.HierarchyRules.IsForeignCode(accAltro, prefissiDivisione)
+                        || (rinvio.AccDi(t.NextSectorCallsign!) is { } accRicevente
+                            && !string.Equals(accAltro, accRicevente, StringComparison.OrdinalIgnoreCase)))) continue;
 
                 if (!perAcc.TryGetValue(t.AccCode, out var elenco))
                     perAcc[t.AccCode] = elenco = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
