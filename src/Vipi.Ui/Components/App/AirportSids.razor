@@ -12,10 +12,13 @@
 
 @if (View.Rows.Count > 0)
 {
+    var mostrate = Shown().ToList();
     @if (Runways.Count > 1)
     {
         <div class="cfg-sel" style="margin:0 0 12px">
             <span class="cfg-sel-lab">@T("Airport_Runway")</span>
+            @* «Tutte»: chi cerca un punto non sa da che pista esce (committente, 22 dicembre 2026). *@
+            <button type="button" class="cfg-btn @(_scelta is null ? "on" : "")" @onclick="() => _scelta = null">@T("Airport_AllRunways")</button>
             @foreach (var rw in Runways)
             {
                 var pista = rw;
@@ -26,20 +29,61 @@
             }
         </div>
     }
+    @if (View.Rows.Count > 1)
+    {
+        @* I filtri per colonna (committente, 22 dicembre 2026). Una tendina c'è solo se nella colonna c'è da scegliere, e
+           si decide su TUTTE le righe, non su quelle filtrate: un comando che va e viene mentre si filtra si legge come un
+           guasto. I valori offerti sono invece quelli della pista scelta. Regola: `FiltroProcedure`. *@
+        <div class="sid-filtri" role="group" aria-label="@T("Airport_ProcFilters")">
+            <div class="sid-find">
+                <CampoTesto type="search" autocomplete="off" Valore="@_f.Testo" OnInput="Cerca"
+                            placeholder="@Tf("Airport_ProcSearch", Etichetta)" aria-label="@Tf("Airport_ProcSearch", Etichetta)" />
+            </div>
+            @Tendina("FIX", _f.Fix, FiltroProcedure.Valori(View.Rows, r => r.Fix), FiltroProcedure.Valori(DellaPista, r => r.Fix), v => _f = _f with { Fix = v })
+            @Tendina("Transition", _f.Transition, FiltroProcedure.Valori(View.Rows, r => r.Transition), FiltroProcedure.Valori(DellaPista, r => r.Transition), v => _f = _f with { Transition = v })
+            @Tendina("Type", _f.Type, FiltroProcedure.Valori(View.Rows, r => r.Type), FiltroProcedure.Valori(DellaPista, r => r.Type), v => _f = _f with { Type = v })
+            @Tendina("Cat.", _f.Cat, FiltroProcedure.Voci(View.Rows, r => r.Cat, "ABCDE"), FiltroProcedure.Voci(DellaPista, r => r.Cat, "ABCDE"), v => _f = _f with { Cat = v })
+            @Tendina("WTC", _f.Wtc, FiltroProcedure.Voci(View.Rows, r => r.Wtc, "LMHS"), FiltroProcedure.Voci(DellaPista, r => r.Wtc, "LMHS"), v => _f = _f with { Wtc = v })
+            @if (_f.Attivo)
+            {
+                <button type="button" class="btn ghost sid-find-x" @onclick="() => _f = new()">✕ @T("Stats_FilterClear")</button>
+                <span class="muted sid-find-n" role="status">@Tf("Airport_ProcCount", mostrate.Count, View.Rows.Count)</span>
+            }
+        </div>
+    }
+    @if (mostrate.Count == 0)
+    {
+        <p class="muted">@Tf("Airport_ProcNone", Etichetta)</p>
+    }
+    else
+    {
     <div style="overflow:auto">
     @* Larghezze di colonna cablate in CSS (.sid-view): con table-layout:auto la tabella si ridisegnava a ogni
        cambio pista, perché le colonne quasi vuote (Condition tutta «—» su una pista, piena sull'altra) si
        afflosciavano e le altre si allargavano. *@
     <table class="res-table sid-table sid-view">
-        <thead><tr><th class="col-rwy">@T("Airport_RunwayAbbr")</th><th class="col-fix">FIX</th><th class="col-sid">@Etichetta</th><th class="col-trans"><span class="th-lungo">Transition</span><abbr class="th-corto" title="Transition">Tran.</abbr></th>@if (!Arrivi) { <th class="col-climb">Initial climb</th> }<th class="col-type">Type</th><th class="col-cat">Cat.</th><th class="col-wtc">WTC</th><th class="col-cond">Condition</th></tr></thead>
+        @* Le intestazioni ordinano (committente, 22 dicembre 2026): un clic crescente, due decrescente, tre torna l'ordine
+           del documento. Condition è prosa e non ordina. Regola: `OrdineProcedure`. *@
+        <thead><tr>
+            @Testata("col-rwy", ColonnaProcedura.Pista, @<text>@T("Airport_RunwayAbbr")</text>)
+            @Testata("col-fix", ColonnaProcedura.Fix, @<text>FIX</text>)
+            @Testata("col-sid", ColonnaProcedura.Nome, @<text>@Etichetta</text>)
+            @Testata("col-trans", ColonnaProcedura.Transition, @<text><span class="th-lungo">Transition</span><abbr class="th-corto" title="Transition">Tran.</abbr></text>)
+            @if (!Arrivi) { @Testata("col-climb", ColonnaProcedura.Climb, @<text>Initial climb</text>) }
+            @Testata("col-type", ColonnaProcedura.Type, @<text>Type</text>)
+            @Testata("col-cat", ColonnaProcedura.Cat, @<text>Cat.</text>)
+            @Testata("col-wtc", ColonnaProcedura.Wtc, @<text>WTC</text>)
+            <th class="col-cond">Condition</th>
+        </tr></thead>
         <tbody>
-            @foreach (var r in Shown())
+            @foreach (var r in mostrate)
             {
                 <tr><td class="col-rwy">@r.Runway</td><td class="col-fix">@r.Fix</td><td class="col-sid">@r.Name</td><td class="col-trans">@r.Transition</td>@if (!Arrivi) { <td class="col-climb">@AirportViewFormat.InitialClimb(r.InitialClimb, TransitionAltitudeFt)</td> }<td class="col-type">@r.Type</td><td class="col-cat">@r.Cat</td><td class="col-wtc">@r.Wtc</td><td class="col-cond">@r.Condition</td></tr>
             }
         </tbody>
     </table>
     </div>
+    }
 }
 else
 {
@@ -67,6 +111,44 @@ else
         Lingua is { Length: > 0 } l
             ? Vipi.Ui.RisorseCondivise.Testo(chiave, System.Globalization.CultureInfo.GetCultureInfo(l))
             : L[chiave].Value;
+
+    private string Tf(string chiave, params object[] valori) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, T(chiave), valori);
+
+    /// <summary>Quel che si è scelto nella riga dei filtri. La pista resta in <see cref="_scelta"/>: ha il suo seme.</summary>
+    private FiltroProcedure _f = new();
+
+    private IEnumerable<AirportSidRowView> DellaPista => View.Rows.Where((_f with { Pista = _scelta }).SullaPista);
+
+    private void Cerca(ChangeEventArgs e) => _f = _f with { Testo = e.Value?.ToString() ?? "" };
+
+    private OrdineProcedure _ordine = new();
+
+    private RenderFragment Testata(string classe, ColonnaProcedura colonna, RenderFragment nome) => @<th class="@classe"
+        aria-sort="@(_ordine.Colonna != colonna ? null : _ordine.Decrescente ? "descending" : "ascending")"><button
+            type="button" class="th-ord" title="@T("Airport_ProcSort")" @onclick="() => _ordine = _ordine.Premi(colonna)">@nome</button></th>;
+
+    /// <summary>Una tendina di colonna. Il valore scelto resta fra le voci anche se la pista nuova non ce l'ha: sparendo,
+    /// la tendina direbbe «tutti» mentre il filtro è ancora acceso.</summary>
+    private RenderFragment Tendina(string nome, string? scelto, IReadOnlyList<string> tutti, IReadOnlyList<string> voci, Action<string?> scegli) => @<text>
+        @if (tutti.Count > 1)
+        {
+            <label class="sid-tend @(scelto is null ? null : "on")">
+                <span>@nome</span>
+                <select value="@(scelto ?? "")" @onchange="e => scegli(e.Value?.ToString() is { Length: > 0 } v ? v : null)">
+                    <option value="">@T("Airport_FilterAny")</option>
+                    @if (scelto is not null && !voci.Contains(scelto, StringComparer.OrdinalIgnoreCase))
+                    {
+                        <option value="@scelto">@scelto</option>
+                    }
+                    @foreach (var v in voci)
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </select>
+            </label>
+        }
+    </text>;
 
     [Parameter, EditorRequired] public AirportSidView View { get; set; } = AirportSidView.Empty;
 
@@ -126,13 +208,13 @@ else
     protected override void OnParametersSet()
     {
         if (_seminata) return;
-        _scelta = InitialRunway;
+        // ⚠️ La pista in uso può non avere procedure sue (visto a schermo sulle STAR, 22 dicembre 2026): seminarla lo stesso
+        // apriva la sezione su una tabella vuota, con nessuna chip accesa. Allora si parte da «Tutte».
+        _scelta = InitialRunway is { } pista && Runways.Contains(pista, StringComparer.OrdinalIgnoreCase) ? pista : null;
         _seminata = true;
     }
 
-    /// <summary>SID da mostrare: quelle della pista scelta più quelle senza pista, valide per tutte.</summary>
-    private IEnumerable<AirportSidRowView> Shown() => View.Rows
-        .Where(r => _scelta is null
-            || string.Equals(r.Runway, _scelta, StringComparison.OrdinalIgnoreCase)
-            || string.IsNullOrWhiteSpace(r.Runway) || r.Runway == "—");
+    /// <summary>SID da mostrare: quelle della pista scelta più quelle senza pista, valide per tutte, passate dai filtri.</summary>
+    private IEnumerable<AirportSidRowView> Shown() =>
+        _ordine.Applica(View.Rows.Where((_f with { Pista = _scelta }).Combacia));
 }

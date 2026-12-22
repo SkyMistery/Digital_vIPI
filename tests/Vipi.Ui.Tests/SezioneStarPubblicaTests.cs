@@ -44,8 +44,8 @@ public class SezioneStarPubblicaTests : TestContext
     [Fact]
     public void La_Colonna_Del_Codice_Dice_Star()
     {
-        Assert.Contains("<th class=\"col-sid\">STAR</th>", Rendi(ProcedureKind.Star).Markup);
-        Assert.Contains("<th class=\"col-sid\">SID</th>", Rendi(ProcedureKind.Sid).Markup);
+        Assert.Equal("STAR", Rendi(ProcedureKind.Star).Find("th.col-sid").TextContent);
+        Assert.Equal("SID", Rendi(ProcedureKind.Sid).Find("th.col-sid").TextContent);
     }
 
     [Fact]
