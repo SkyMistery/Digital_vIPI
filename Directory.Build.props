@@ -1535,6 +1535,16 @@
       avviava due login, e il ritorno da IVAO falliva per «nonce». Tocca Vipi.Ui e Vipi.Host per il timbro.
     -->
     <!--
+      1.78.0 — MINOR con UNA migrazione DISTRUTTIVA. Su 1.77.0 (5135ae6, online dal 4 novembre 2026). Dentro: S135, via
+      le colonne delle note dei minimi LVP e delle regole piste (TogliNoteDelloScalo: due DropColumn) e il codice
+      rimasto, compresi i due traslochi della 1.71.0; S136, nelle statistiche ATC della divisione i filtri per tipo,
+      postazione, aeroporto o ACC, l'ordine della classifica, il primo di ogni postazione e la classifica del mese, e
+      «Le tue posizioni» nella pagina personale. ⚠️ Prima del carico: copia del database e le due domande della carta
+      via-le-note §5, che non devono dare righe. NON si torna alla 1.77.0 con le rinomine: serve la copia. Tocca
+      Vipi.Domain, Vipi.Application, Vipi.Infrastructure, Vipi.Infrastructure.MySqlMigrations, Vipi.Hosting, Vipi.Ui
+      (+ frasi IT/EN, vipi-theme.css) e Vipi.Host per il timbro. Dettaglio: LEGGIMI-PACCHETTO-1.78.0.md, §A172.
+    -->
+    <!--
       1.77.0 — MINOR, NESSUNA migrazione. Su 1.76.0 (cae2b84, online dal 28 ottobre 2026). Dentro: S134, in cima alla
       pagina «Sezioni da scrivere» (/services/vsop/admin/required-sections) l'elenco dei documenti che hanno ancora
       sezioni vuote: la riga si apre e dice quali, il nome apre l'editor, «scrivi» porta alla sezione. Tocca solo
@@ -2155,7 +2165,7 @@
       Vipi.Domain, Vipi.Application, Vipi.Infrastructure, Vipi.Infrastructure.MySqlMigrations, Vipi.Ui
       (+ frasi IT/EN, vipi-theme.css) e Vipi.Host per il timbro.
     -->
-    <VipiVersione>1.77.0</VipiVersione>
+    <VipiVersione>1.78.0</VipiVersione>
   </PropertyGroup>
 
 </Project>
