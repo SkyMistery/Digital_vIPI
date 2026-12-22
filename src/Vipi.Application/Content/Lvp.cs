@@ -7,8 +7,7 @@ namespace Vipi.Application.Content;
 public sealed record LvpRow(int Id, bool Declared,
     int? PrepRvrM, int? PrepCeilingFt,
     int? LvpRvrM, int? LvpCeilingFt,
-    int? CancelRvrM, int? CancelCeilingFt,
-    string? Note)
+    int? CancelRvrM, int? CancelCeilingFt)
 {
     /// <summary>Vero se non c'è nessuna soglia scritta: la riga esiste ma non dice niente.</summary>
     public bool NessunaSoglia =>
@@ -45,7 +44,7 @@ public static class LvpStandard
 
     /// <summary>La riga standard, per precompilare l'editor o per il ripiego del quadro.</summary>
     public static LvpRow Riga => new(0, true, PrepRvrM, PrepCeilingFt, LvpRvrM, LvpCeilingFt,
-                                     CancelRvrM, CancelCeilingFt, null);
+                                     CancelRvrM, CancelCeilingFt);
 }
 
 /// <summary>Lo stato LVP suggerito dal dato meteo corrente.</summary>

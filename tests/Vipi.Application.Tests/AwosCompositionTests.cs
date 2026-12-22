@@ -155,7 +155,7 @@ public class AwosCompositionTests
     // ─── Pista in uso ──────────────────────────────────────────────────────────────
 
     private static RunwayRuleRow Regola(string dep, string arr, string nome, int coda = 5) =>
-        new(0, dep, arr, nome, coda, null, RunwaySurface.Any, null);
+        new(0, dep, arr, nome, coda, null, RunwaySurface.Any);
 
     [Fact] // l'ATIS batte tutto: dice che cosa STA succedendo
     public void L_Atis_Vince_Sulle_Regole()

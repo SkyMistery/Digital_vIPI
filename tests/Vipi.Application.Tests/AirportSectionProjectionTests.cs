@@ -31,7 +31,7 @@ public class AirportSectionProjectionTests
         int maxTail = 5, int? maxCross = null, RunwaySurface superficie = RunwaySurface.Any, string? nome = null,
         int? daMin = null, int? aMin = null, int? giorni = null, DateParity parita = DateParity.Any,
         int? dalMmdd = null, int? alMmdd = null) =>
-        new(1, "16R", "16L", nome, maxTail, maxCross, superficie, null, daMin, aMin, giorni, parita, dalMmdd, alMmdd);
+        new(1, "16R", "16L", nome, maxTail, maxCross, superficie, daMin, aMin, giorni, parita, dalMmdd, alMmdd);
 
     // ---- un profilo assente non è un errore: è una sezione vuota ----
 
@@ -157,7 +157,7 @@ public class AirportSectionProjectionTests
     {
         var v = AirportSectionProjection.Rules(Profilo(regole: new[]
         {
-            new RunwayRuleRow(1, "16R", "16L", "Sud", 5, 25, RunwaySurface.Wet, "in caso di pioggia"),
+            new RunwayRuleRow(1, "16R", "16L", "Sud", 5, 25, RunwaySurface.Wet),
         }));
 
         var r = Assert.Single(v.Rows);
@@ -165,7 +165,28 @@ public class AirportSectionProjectionTests
         Assert.Equal("Sud: vento in coda ≤ 5 kt, traverso ≤ 25 kt, pista bagnata", r.Condition);
         Assert.Equal("16R", r.Dep);
         Assert.Equal("16L", r.Arr);
-        Assert.Equal("in caso di pioggia", r.Note);
+        Assert.Equal("—", r.Note);   // dal vivo nessuna nota: la portano solo le release di prima (S123)
+    }
+
+    /// <summary>
+    /// S135: le release scattate prima del 21 ottobre 2026 portano la nota nella fotografia, anche dentro le righe
+    /// calcolabili, che oggi quel campo non ce l'hanno. Si devono rileggere intere, con la nota della vista.
+    /// </summary>
+    [Fact]
+    public void Una_release_con_le_note_di_prima_si_rilegge()
+    {
+        var regole = System.Text.Json.JsonSerializer.Deserialize<AirportRulesView>(
+            """{"Rows":[{"Position":1,"Condition":"sempre","Dep":"05","Arr":"05","Note":"solo dalle 22"}],"Regole":[{"Id":1,"DepRunways":"05","ArrRunways":"05","Name":"Notte","MaxTailwindKt":7,"MaxCrosswindKt":null,"Surface":0,"Note":"solo dalle 22","DaysOfWeekMask":3}]}""")!;
+        Assert.Equal("solo dalle 22", Assert.Single(regole.Rows).Note);
+        var riga = Assert.Single(regole.Regole!);
+        Assert.Equal(7, riga.MaxTailwindKt);
+        Assert.Equal(3, riga.DaysOfWeekMask);
+
+        var lvp = System.Text.Json.JsonSerializer.Deserialize<AirportLvpView>(
+            """{"Dichiarati":true,"Minimi":{"Id":1,"Declared":true,"PrepRvrM":800,"CancelCeilingFt":300,"Note":"avvisare la TWR"},"Note":"avvisare la TWR"}""")!;
+        Assert.Equal("avvisare la TWR", lvp.Note);
+        Assert.Equal(800, lvp.Minimi!.PrepRvrM);
+        Assert.Equal(300, lvp.Minimi.CancelCeilingFt);
     }
 
     [Fact]

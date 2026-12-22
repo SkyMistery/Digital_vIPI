@@ -171,7 +171,7 @@ public class MilTabelleAManoTests
     [Fact]
     public void Nel_json_l_attivita_e_una_parola()
     {
-        var json = MilRegulatedPayload.Scrivi(Selezione("A1"), Attivita(("A1", MilActivity.AirToAir | MilActivity.AirToGround)), Note());
+        var json = MilRegulatedPayload.Scrivi(Selezione("A1"), Attivita(("A1", MilActivity.AirToAir | MilActivity.AirToGround)));
 
         Assert.Contains("\"AA-AG\"", json);
         Assert.DoesNotContain("\"3\"", json);
@@ -185,7 +185,7 @@ public class MilTabelleAManoTests
     [Fact]
     public void Il_lettore_condiviso_legge_ancora_la_selezione()
     {
-        var json = MilRegulatedPayload.Scrivi(Selezione("A1", "A2"), Attivita(("A1", MilActivity.AirToAir)), Note());
+        var json = MilRegulatedPayload.Scrivi(Selezione("A1", "A2"), Attivita(("A1", MilActivity.AirToAir)));
 
         var sel = RegulatedSelectionJson.Parse(json);
         Assert.Equal(new[] { "A1", "A2" }, sel.OwnIds);
@@ -198,7 +198,7 @@ public class MilTabelleAManoTests
     public void L_attivita_di_un_area_tolta_non_si_conserva()
     {
         var json = MilRegulatedPayload.Scrivi(Selezione("A1"),
-            Attivita(("A1", MilActivity.AirToAir), ("A2", MilActivity.AirToGround)), Note());
+            Attivita(("A1", MilActivity.AirToAir), ("A2", MilActivity.AirToGround)));
 
         var attivita = MilRegulatedPayload.LeggiAttivita(json);
         Assert.True(attivita.ContainsKey("A1"));
@@ -211,9 +211,9 @@ public class MilTabelleAManoTests
     public void Le_attivita_seguono_l_area_e_non_la_posizione()
     {
         var json = MilRegulatedPayload.Scrivi(Selezione("A1", "A2"),
-            Attivita(("A2", MilActivity.AirToGround)), Note());
+            Attivita(("A2", MilActivity.AirToGround)));
 
-        var riletto = MilRegulatedPayload.Scrivi(Selezione("A2", "A1"), MilRegulatedPayload.LeggiAttivita(json), Note());
+        var riletto = MilRegulatedPayload.Scrivi(Selezione("A2", "A1"), MilRegulatedPayload.LeggiAttivita(json));
 
         Assert.Equal(MilActivity.AirToGround, MilRegulatedPayload.LeggiAttivita(riletto)["A2"]);
     }
@@ -226,45 +226,28 @@ public class MilTabelleAManoTests
     public void Senza_attivita_nel_json_non_ce_ne_sono(string? json) =>
         Assert.Empty(MilRegulatedPayload.LeggiAttivita(json));
 
-    // ---- Le note delle aree di lavoro ------------------------------------------------------------------
+    // ---- Le note delle aree di lavoro: si leggono dalle release di prima, non si scrivono più (S123) -------
 
-    /// <summary>La nota va e torna, e sta nello stesso oggetto della selezione e delle attività.</summary>
+    /// <summary>Il payload di una release scattata prima del 21 ottobre 2026: la nota si legge ancora, e il lettore
+    /// condiviso della selezione non se ne accorge.</summary>
     [Fact]
-    public void La_nota_di_un_area_si_salva_e_si_rilegge()
+    public void La_nota_di_una_release_di_prima_si_legge_ancora()
     {
-        var json = MilRegulatedPayload.Scrivi(Selezione("A1", "A2"),
-            Attivita(("A1", MilActivity.Cas)), Note(("A1", "Ingresso solo da nord, coordinare con LIBB.")));
-
-        Assert.Equal("Ingresso solo da nord, coordinare con LIBB.", MilRegulatedPayload.LeggiNote(json)["A1"]);
-        Assert.Equal(MilActivity.Cas, MilRegulatedPayload.LeggiAttivita(json)["A1"]);
-        Assert.Equal(new[] { "A1", "A2" }, RegulatedSelectionJson.Parse(json).OwnIds);
-        Assert.False(MilRegulatedPayload.LeggiNote(json).ContainsKey("A2"));
-    }
-
-    /// <summary>Come le attività: la nota di un'area non più scelta si scarta, e una nota vuota non si salva.</summary>
-    [Fact]
-    public void Le_note_vuote_e_quelle_delle_aree_tolte_non_si_conservano()
-    {
-        var json = MilRegulatedPayload.Scrivi(Selezione("A1", "A3"), Attivita(),
-            Note(("A1", "  vale  "), ("A2", "area tolta"), ("A3", "   ")));
+        const string json = """{"OwnAuto":false,"OwnIds":["A1","A2"],"ExtraIds":[],"activities":{},"notes":{"A1":"Ingresso solo da nord.","A2":"  "}}""";
 
         var note = MilRegulatedPayload.LeggiNote(json);
-        Assert.Equal("vale", note["A1"]);          // e gli spazi ai bordi si tagliano
+        Assert.Equal("Ingresso solo da nord.", note["A1"]);
         Assert.False(note.ContainsKey("A2"));
-        Assert.False(note.ContainsKey("A3"));
+        Assert.Equal(new[] { "A1", "A2" }, RegulatedSelectionJson.Parse(json).OwnIds);
     }
 
-    /// <summary>
-    /// ⚠️ Il lettore condiviso — quello della vIPI ACC e dell'APP — continua a leggere la selezione senza
-    /// sapere niente delle note, esattamente come non sa niente delle attività. Le proprietà sconosciute si
-    /// ignorano, ed è quel che tiene un oggetto solo invece di tre blocchi da salvare in fila.
-    /// </summary>
     [Fact]
-    public void Il_lettore_condiviso_non_si_accorge_delle_note()
+    public void Il_payload_nuovo_non_scrive_note()
     {
-        var json = MilRegulatedPayload.Scrivi(Selezione("A1"), Attivita(), Note(("A1", "prosa")));
+        var json = MilRegulatedPayload.Scrivi(Selezione("A1"), Attivita(("A1", MilActivity.Cas)));
 
-        Assert.Equal(new[] { "A1" }, RegulatedSelectionJson.Parse(json).OwnIds);
+        Assert.DoesNotContain("notes", json);
+        Assert.Empty(MilRegulatedPayload.LeggiNote(json));
     }
 
     [Theory]
@@ -280,7 +263,4 @@ public class MilTabelleAManoTests
 
     private static Dictionary<string, MilActivity> Attivita(params (string Id, MilActivity A)[] voci) =>
         voci.ToDictionary(v => v.Id, v => v.A);
-
-    private static Dictionary<string, string> Note(params (string Id, string Testo)[] voci) =>
-        voci.ToDictionary(v => v.Id, v => v.Testo);
 }

@@ -358,7 +358,7 @@ public class AirportFrozenAndViewTests
         TransitionAltitudeFt = 6000,
         TransitionLevels = new[] { new TlRow(1, 1013, null, "FL70") },
         Runways = new[] { new RunwayRow(1, "16L", 3902, 160, null, null, "ILS CAT III", null, null) },
-        Rules = new[] { new RunwayRuleRow(1, "16R", "16L", "Sud", 5, null, RunwaySurface.Any, "vento da sud") },
+        Rules = new[] { new RunwayRuleRow(1, "16R", "16L", "Sud", 5, null, RunwaySurface.Any) },
         Sids = Array.Empty<SidRow>(),
         Links = Array.Empty<FrequencyLinkRow>(),
     };

@@ -603,10 +603,6 @@ namespace Vipi.Infrastructure.Persistence.Migrations
                     b.Property<int?>("LvpRvrM")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(2000)
-                        .HasColumnType("TEXT");
-
                     b.Property<int?>("PrepCeilingFt")
                         .HasColumnType("INTEGER");
 
@@ -804,9 +800,6 @@ namespace Vipi.Infrastructure.Persistence.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Order")

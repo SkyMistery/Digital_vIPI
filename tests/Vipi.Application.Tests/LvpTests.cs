@@ -11,7 +11,7 @@ public class LvpTests
 {
     private static LvpRow Minimi(int? prepRvr = 800, int? prepCeil = 300, int? lvpRvr = 550, int? lvpCeil = 200,
                                  bool declared = true) =>
-        new(1, declared, prepRvr, prepCeil, lvpRvr, lvpCeil, 800, 300, null);
+        new(1, declared, prepRvr, prepCeil, lvpRvr, lvpCeil, 800, 300);
 
     [Fact] // sopra tutte le soglie: NIL
     public void Sopra_Le_Soglie_Nil()
@@ -81,7 +81,7 @@ public class LvpTests
     [Fact] // una riga senza nessuna soglia non dice niente, e non si finge che dica NIL
     public void Riga_Vuota_Non_Valutabile()
     {
-        var vuota = new LvpRow(1, true, null, null, null, null, null, null, null);
+        var vuota = new LvpRow(1, true, null, null, null, null, null, null);
         Assert.Equal(LvpStato.NonValutabile, LvpValutatore.Valuta(vuota, 100, 100, 50).Stato);
     }
 
@@ -132,7 +132,7 @@ public class LvpTests
     [Fact] // nessuna soglia di cancellazione dichiarata: non si propone niente, e a togliere e' una persona
     public void Senza_Soglie_Di_Cancellazione_Non_Si_Propone()
     {
-        var senza = new LvpRow(1, true, 800, 300, 550, 200, null, null, null);
+        var senza = new LvpRow(1, true, 800, 300, 550, 200, null, null);
         var e = LvpValutatore.Valuta(senza, rvrM: 5000, visibilitaM: null, ceilingFt: 5000, giaInVigore: true);
         Assert.Equal(LvpStato.InVigore, e.Stato);
     }

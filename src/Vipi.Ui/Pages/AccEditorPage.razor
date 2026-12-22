@@ -595,9 +595,9 @@ else
         await SaveAorCustomization(blk);
     });
 
-    private Task SaveAorAirspace(AccAssembledBlock blk, (string VolumeKey, string? Class, string? Note) e) => _shell.GuardAsync(async () =>
+    private Task SaveAorAirspace(AccAssembledBlock blk, (string VolumeKey, string? Class) e) => _shell.GuardAsync(async () =>
     {
-        blk.Block.AorAirspaceEdits[e.VolumeKey] = new AorAirspaceEdit { Class = e.Class, Note = e.Note };
+        blk.Block.AorAirspaceEdits[e.VolumeKey] = new AorAirspaceEdit { Class = e.Class };
         await SaveAorCustomization(blk);
     });
 
@@ -614,7 +614,7 @@ else
             new AorExtraShapes
             {
                 Callsigns = blk.Block.ExtraAorCallsigns, Colors = blk.Block.AorColorOverrides,
-                AirspaceEdits = blk.Block.AorAirspaceEdits,   // ⚠️ stesso JSON: senza, un colore cancellerebbe le note
+                AirspaceEdits = blk.Block.AorAirspaceEdits,   // ⚠️ stesso JSON: senza, un colore cancellerebbe le classi
             });
         await LoadAsync();
     }

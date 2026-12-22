@@ -6,7 +6,7 @@ namespace Vipi.Application.Aor;
 
 /// <summary>
 /// Le righe della tabella «spazi aerei» sotto l'AoR: i volumi dell'AIP agganciati ai settori del documento, con
-/// la classe e la nota scritte a mano (carta <c>docs/feature/2026-09-17-tabella-spazi-aerei-nell-aor.md</c>).
+/// la classe scritta a mano (carta <c>docs/feature/2026-09-17-tabella-spazi-aerei-nell-aor.md</c>).
 ///
 /// <para>⚠️ <b>Le righe sono i pezzi che la mappa disegna</b>, presi dalla stessa risposta della porta unica
 /// (<see cref="ISectorShapeResolver"/>): solo quelli con <see cref="ShapeSource.Aip"/>. Leggere gli agganci una
@@ -30,14 +30,14 @@ public static class AorAirspaceTable
             if (!shapes.TryGetValue(cs, out var shape) || shape.Source != ShapeSource.Aip) continue;
             foreach (var p in shape.Parts)
             {
-                // ⚠️ Lo stesso volume sotto due settori di un blocco è UNA riga: la nota è del volume, non del settore.
+                // ⚠️ Lo stesso volume sotto due settori di un blocco è UNA riga: la classe è del volume, non del settore.
                 if (string.IsNullOrWhiteSpace(p.SourceRef) || !seen.Add(p.SourceRef)) continue;
                 AorAirspaceEdit? edit = null;
                 edits?.TryGetValue(p.SourceRef, out edit);
                 rows.Add(new AorAirspaceRow(
                     p.SourceRef, p.Name ?? NameFromKey(p.SourceRef), p.BaseRaw, p.TopRaw,
                     AorCustomizationCleaner.CleanClass(p.AirspaceClass), AorCustomizationCleaner.CleanClass(edit?.Class),
-                    string.IsNullOrWhiteSpace(edit?.Note) ? null : edit!.Note, cs));
+                    Note: null, cs));
             }
         }
         return rows;

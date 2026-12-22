@@ -2323,7 +2323,6 @@
   <data name="Ape_SurfWet" xml:space="preserve"><value>bagnata</value></data>
   <data name="Ape_RuleNamePh" xml:space="preserve"><value>es. 35 asciutta</value></data>
   <data name="Ape_Notes" xml:space="preserve"><value>Note</value></data>
-  <data name="Ape_FreeText" xml:space="preserve"><value>testo libero</value></data>
   <data name="Ape_Advanced" xml:space="preserve"><value>Avanzate — orario · giorni · parità · validità (opzionali)</value></data>
   <data name="Ape_NextDay" xml:space="preserve"><value>giorno dopo</value></data>
   <data name="Ape_NextDayTitle" xml:space="preserve"><value>L’orario di fine è prima di quello d’inizio: la finestra scavalca la mezzanotte. La regola resta legata al giorno in cui è cominciata — «lunedì 22:00–05:00» vale fino alle 05:00 di martedì.</value></data>
@@ -3829,7 +3828,6 @@
   <data name="Lvp_DichiaraNonApplicabile" xml:space="preserve"><value>Qui non si fanno LVP</value></data>
   <data name="Lvp_StandardAvviso" xml:space="preserve"><value>I valori proposti sono quelli standard: vanno confrontati con l'AIP di questo scalo prima di lasciarli.</value></data>
   <data name="Lvp_OperaInLvp" xml:space="preserve"><value>Lo scalo opera in LVP</value></data>
-  <data name="Lvp_NotePlaceholder" xml:space="preserve"><value>Chi le attiva, quali piste, CAT II/III, restrizioni…</value></data>
   <data name="Lvp_Togli" xml:space="preserve"><value>Togli i minimi</value></data>
   <data name="TorreRadar_Si" xml:space="preserve"><value>La torre è dotata di radar.</value></data>
   <data name="TorreRadar_No" xml:space="preserve"><value>La torre non è dotata di radar.</value></data>

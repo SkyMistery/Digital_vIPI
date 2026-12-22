@@ -104,7 +104,7 @@
                 <AirportRunways View="Doc.Derived.Runways" DepIdents="Doc.DepIdents" ArrIdents="Doc.ArrIdents"
                                 MostraProvenienza="@(MeccanicaVisibile && Doc.VerdettoSulleRegoleMostrate)"
                                 RuleName="@(Doc.RuleResult is null ? null : Doc.RuleResult.RuleName ?? $"#{Doc.RuleResult.RuleIndex + 1}")"
-                                RuleNote="@Doc.RuleResult?.Note" WindDir="Doc.WindDir" WindKt="Doc.WindKt"
+                                WindDir="Doc.WindDir" WindKt="Doc.WindKt"
                                 HasRain="@(Doc.Metar?.HasRain == true)" HasSnow="@(Doc.Metar?.HasSnow == true)" />;
                 break;
             case "sids":

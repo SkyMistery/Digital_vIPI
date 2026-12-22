@@ -43,7 +43,7 @@ public sealed class EfAirportRepository : IAirportRepository
         var rules = await _db.AirportRunwayRules.AsNoTracking().Where(x => x.AirportId == airport.Id)
             .OrderBy(x => x.Order)
             .Select(x => new RunwayRuleRow(x.Id, x.DepRunways, x.ArrRunways, x.Name,
-                x.MaxTailwindKt, x.MaxCrosswindKt, x.Surface, x.Note,
+                x.MaxTailwindKt, x.MaxCrosswindKt, x.Surface,
                 x.TimeFromLocalMin, x.TimeToLocalMin, x.DaysOfWeekMask, x.DateParity,
                 x.DateFromMonthDay, x.DateToMonthDay))
             .ToListAsync(ct);
@@ -64,7 +64,7 @@ public sealed class EfAirportRepository : IAirportRepository
         // sostituisce con dei valori di comodo.
         var lvp = await _db.AirportLvpMinima.AsNoTracking().Where(x => x.AirportId == airport.Id)
             .Select(x => new LvpRow(x.Id, x.Declared, x.PrepRvrM, x.PrepCeilingFt,
-                x.LvpRvrM, x.LvpCeilingFt, x.CancelRvrM, x.CancelCeilingFt, x.Note))
+                x.LvpRvrM, x.LvpCeilingFt, x.CancelRvrM, x.CancelCeilingFt))
             .FirstOrDefaultAsync(ct);
 
         // Link (riferimento vivo): valore risolto ora dal Sector sorgente (DefaultFrequency).
@@ -131,7 +131,7 @@ public sealed class EfAirportRepository : IAirportRepository
                 .Where(x => id.Contains(x.AirportId))
                 .OrderBy(x => x.AirportId).ThenBy(x => x.Order)
                 .Select(x => new { x.AirportId, Riga = new RunwayRuleRow(x.Id, x.DepRunways, x.ArrRunways, x.Name,
-                    x.MaxTailwindKt, x.MaxCrosswindKt, x.Surface, x.Note,
+                    x.MaxTailwindKt, x.MaxCrosswindKt, x.Surface,
                     x.TimeFromLocalMin, x.TimeToLocalMin, x.DaysOfWeekMask, x.DateParity,
                     x.DateFromMonthDay, x.DateToMonthDay) })
                 .ToListAsync(ct))
@@ -265,7 +265,7 @@ public sealed class EfAirportRepository : IAirportRepository
             {
                 AirportId = id, Order = i, Name = string.IsNullOrWhiteSpace(r.Name) ? null : r.Name!.Trim(),
                 DepRunways = (r.DepRunways ?? "").Trim(), ArrRunways = (r.ArrRunways ?? "").Trim(),
-                MaxTailwindKt = r.MaxTailwindKt, MaxCrosswindKt = r.MaxCrosswindKt, Surface = r.Surface, Note = r.Note,
+                MaxTailwindKt = r.MaxTailwindKt, MaxCrosswindKt = r.MaxCrosswindKt, Surface = r.Surface,
                 TimeFromLocalMin = r.TimeFromLocalMin, TimeToLocalMin = r.TimeToLocalMin,
                 DaysOfWeekMask = r.DaysOfWeekMask, DateParity = r.DateParity,
                 DateFromMonthDay = r.DateFromMonthDay, DateToMonthDay = r.DateToMonthDay,
@@ -288,7 +288,6 @@ public sealed class EfAirportRepository : IAirportRepository
                 PrepRvrM = row.PrepRvrM, PrepCeilingFt = row.PrepCeilingFt,
                 LvpRvrM = row.LvpRvrM, LvpCeilingFt = row.LvpCeilingFt,
                 CancelRvrM = row.CancelRvrM, CancelCeilingFt = row.CancelCeilingFt,
-                Note = string.IsNullOrWhiteSpace(row.Note) ? null : row.Note!.Trim(),
             });
         }
         await _db.SaveChangesAsync(ct);

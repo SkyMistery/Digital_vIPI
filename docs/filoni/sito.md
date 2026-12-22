@@ -4,10 +4,13 @@
 > era `vIPI-sito`). Regole: [`come-si-lavora-in-parallelo.md`](come-si-lavora-in-parallelo.md). Numerazione del
 > filone: **S1, S2…** (le voci §A in `docs/lavori-aperti.md` le scrive il Master alla consegna).
 
-## Dove siamo — 4 novembre 2026
+## Dove siamo — 22 dicembre 2026
 
-> **Al 4 novembre**: S133 è **online in 1.76.0** dal 28 ottobre (§A170). 🟢 **S134** pronto da fondere su
-> `sito/lavori`: nella pagina «Sezioni da scrivere», sopra le facoltative, l'elenco dei documenti con sezioni vuote
+> **Al 22 dicembre**: 🟢 **S135** su `sito/lavori`: via le colonne delle note di LVP e regole piste e il codice rimasto
+> delle note (migrazione **distruttiva** `TogliNoteDelloScalo`). Carta `docs/feature/2026-10-21-via-le-note.md` §5.
+
+> **Al 4 novembre**: S133 è **online in 1.76.0** dal 28 ottobre (§A170). **S134** è **online in 1.77.0** (§A171):
+> nella pagina «Sezioni da scrivere», sopra le facoltative, l'elenco dei documenti con sezioni vuote
 > (si apre e dice quali, il nome apre l'editor). Niente migrazione.
 
 > **Al 28 ottobre**: 🟢 **S133** pronto da fondere su `sito/lavori` @ `527fbba9` — lo **stato dei documenti** rifatto:
@@ -3051,7 +3054,7 @@
   - ⚠️ **Al primo giro in produzione** il confronto sul testo aprirà righe «da ripubblicare» su ogni documento il cui
     testo è cambiato dall'ultima pubblicazione senza che cambiassero i blocchi: è voluto (D3), ma il numero può
     sorprendere. La colonna «Da pubblicare» si riempie al primo giro dopo l'avvio (o aprendo la scheda).
-- 🟢 **S134** (4-nov, committente in chat: «vorrei che l'elenco delle sezioni da scrivere pending sia anche in un
+- ✅ **S134** (**online in 1.77.0**, §A171; 4-nov, committente in chat: «vorrei che l'elenco delle sezioni da scrivere pending sia anche in un
   elenco in section to write, sopra l'elenco dove flegghi se una sezione è obbligatoria o facoltativa […] se clicco
   sull'elemento si espande e mi fa vedere quali (se clicco sul nome mi apre l'editor del documento)»). Carta
   `2026-10-28-stato-dei-documenti.md` §6.
@@ -3064,6 +3067,18 @@
   - Test: Ui 2139 → 2142 (`SezioniDaScrivereDocumentiTests`, rossi prima). Provato a schermo su DB nuovo (LIRQ, LIRP
     inventati): riga aperta, facoltativa che toglie una sezione, nome e «scrivi →» che aprono l'editor sulla sezione,
     375 px. Non visti: dati veri, una vIPI di ACC a blocchi dal vivo.
+- 🟢 **S135** (22-dic, committente in chat: «pulizia delle note») **via le colonne delle note e il codice rimasto**,
+  l'ultimo passo di S123. Migrazione `TogliNoteDelloScalo` sui due provider: `DropColumn` di `AirportLvpMinima.Note` e
+  `AirportRunwayRules.Note`. **Migrazione sì, distruttiva**: prima del carico le due domande della carta (§5) non
+  devono dare righe. Tolti i due traslochi della 1.71.0 coi loro test, i campi nota da righe, valutazione e payload, i
+  due metodi delle note del vSOP; le release di prima del 21 ottobre mostrano ancora le loro note (test nuovi sul JSON
+  vecchio). Carta `docs/feature/2026-10-21-via-le-note.md` §5. **Codice comune**: `Vipi.Application`, `Vipi.Domain`.
+  Niente `deploy/`.
+  - Test: Infra 2258 → 2247 (tolti i test di traslochi, tetto e scrittura delle note), gli altri invariati.
+  - Migrazione provata su SQLite fermo a `AggiungiSezioniFacoltative` con le note piene: via le due colonne, soglie e
+    regole intatte. A schermo sullo stesso database (LIRQ inventato): editor, regola e minimi modificati e salvati, prova
+    delle regole, pubblicazione, pagina di lettura. Non visti: MariaDB (la CI o la consegna), vSOP militare e AoR a
+    schermo, una release vera con le note.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

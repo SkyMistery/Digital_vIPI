@@ -53,7 +53,7 @@ public sealed class LvpEdit
     };
 
     public LvpRow AllaRiga() => new(Id, Declared, PrepRvrM, PrepCeilingFt, LvpRvrM, LvpCeilingFt,
-                                    CancelRvrM, CancelCeilingFt, null);
+                                    CancelRvrM, CancelCeilingFt);
 }
 
 /// <summary>
@@ -428,13 +428,13 @@ public static class AirportRuleMapping
 
     /// <summary>La regola come la valuta il dominio: è ciò su cui gira il pannello di prova.</summary>
     public static RunwayRuleEval ToEval(RuleEdit r) => new(
-        JoinCsv(r.Dep), JoinCsv(r.Arr), r.Name, null, r.MaxTail, r.MaxCross, Surface(r.Surface),
+        JoinCsv(r.Dep), JoinCsv(r.Arr), r.Name, r.MaxTail, r.MaxCross, Surface(r.Surface),
         TimeToMin(r.TimeFrom), TimeToMin(r.TimeTo), r.DaysMask == 0 ? null : r.DaysMask, Parity(r.Parity),
         CombineMd(r.DateFromMonth, r.DateFromDay), CombineMd(r.DateToMonth, r.DateToDay));
 
     /// <summary>La regola come si salva. Stessi campi di <see cref="ToEval"/>, in un altro record.</summary>
     public static RunwayRuleRow ToRow(RuleEdit r) => new(
-        0, JoinCsv(r.Dep), JoinCsv(r.Arr), r.Name, r.MaxTail, r.MaxCross, Surface(r.Surface), null,
+        0, JoinCsv(r.Dep), JoinCsv(r.Arr), r.Name, r.MaxTail, r.MaxCross, Surface(r.Surface),
         TimeToMin(r.TimeFrom), TimeToMin(r.TimeTo), r.DaysMask == 0 ? null : r.DaysMask, Parity(r.Parity),
         CombineMd(r.DateFromMonth, r.DateFromDay), CombineMd(r.DateToMonth, r.DateToDay));
 

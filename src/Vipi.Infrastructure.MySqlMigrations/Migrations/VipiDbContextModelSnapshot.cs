@@ -697,11 +697,6 @@ namespace Vipi.Infrastructure.MySqlMigrations.Migrations
                     b.Property<int?>("LvpRvrM")
                         .HasColumnType("int");
 
-                    b.Property<string>("Note")
-                        .HasMaxLength(2000)
-                        .HasColumnType("varchar(2000)")
-                        .UseCollation("utf8mb4_uca1400_as_cs");
-
                     b.Property<int?>("PrepCeilingFt")
                         .HasColumnType("int");
 
@@ -931,10 +926,6 @@ namespace Vipi.Infrastructure.MySqlMigrations.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
-                        .HasColumnType("longtext")
-                        .UseCollation("utf8mb4_uca1400_as_cs");
-
-                    b.Property<string>("Note")
                         .HasColumnType("longtext")
                         .UseCollation("utf8mb4_uca1400_as_cs");
 

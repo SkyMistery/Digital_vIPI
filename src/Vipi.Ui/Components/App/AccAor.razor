@@ -92,7 +92,7 @@ else
     [Parameter] public bool Editing { get; set; }
 
     /// <summary>Classe/nota di un volume dell'AIP cambiata (vedi <see cref="AorAirspaceTable"/>).</summary>
-    [Parameter] public EventCallback<(string VolumeKey, string? Class, string? Note)> OnSetAirspace { get; set; }
+    [Parameter] public EventCallback<(string VolumeKey, string? Class)> OnSetAirspace { get; set; }
 
     // Firma del contenuto mappa (callsign + colore per settore): cambia il @key del contenitore Leaflet così Blazor
     // sostituisce il nodo quando cambiano colori/settori → vipi-aor.js re-inizializza la mappa (altrimenti l'init è

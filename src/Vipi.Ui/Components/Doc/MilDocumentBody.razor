@@ -86,7 +86,7 @@
                 <AirportRunways View="Doc.Derivate.Runways" DepIdents="Doc.InUso.Dep" ArrIdents="Doc.InUso.Arr"
                                 MostraProvenienza="@(MeccanicaVisibile && Doc.InUso.SulleRegoleMostrate)"
                                 RuleName="@(Doc.InUso.Regola is null ? null : Doc.InUso.Regola.RuleName ?? $"#{Doc.InUso.Regola.RuleIndex + 1}")"
-                                RuleNote="@Doc.InUso.Regola?.Note" WindDir="Doc.WindDir" WindKt="Doc.WindKt"
+                                WindDir="Doc.WindDir" WindKt="Doc.WindKt"
                                 HasRain="@(Doc.Metar?.HasRain == true)" HasSnow="@(Doc.Metar?.HasSnow == true)" />;
                 break;
             @* Le regole piste (11 settembre 2026, committente), subito dopo le Piste. Stanno nell'ANAGRAFICA

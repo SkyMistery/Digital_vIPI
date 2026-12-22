@@ -224,7 +224,7 @@ public class LockDelleScrittureStrutturateTests : IAsyncLifetime
         },
         ["MIL"] = new[]
         {
-            "CreaAsync", "GetAreaActivitiesAsync", "GetAreaNotesAsync", "GetCivilEditionAsync", "GetDiversionsAsync",
+            "CreaAsync", "GetAreaActivitiesAsync", "GetCivilEditionAsync", "GetDiversionsAsync",
             "GetDocumentIdAsync", "GetFixedTableAsync", "GetNavaidsAsync", "GetRegulatedAsync", "HasPublishedAsync",
             "ListAsync", "ListOtherAccSpecialAreasAsync", "ListSpecialAreasAsync", "ResolveDiversionsForViewAsync",
             "ResolveNavaidsAsync", "ResolveNavaidsForViewAsync", "ResolveRegulatedAreasAsync",

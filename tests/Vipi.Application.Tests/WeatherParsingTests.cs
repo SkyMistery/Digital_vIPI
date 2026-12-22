@@ -272,7 +272,7 @@ public class WeatherParsingTests
     [Fact] // U-223: il motore usa la rotta vera dell'anagrafica, la stessa del pannello vento del vAWOS
     public void Regola_e_pannello_usano_la_stessa_rotta()
     {
-        var regole = new[] { new RunwayRuleEval("16", "16", "sud", null, 0, null, RunwaySurface.Any) };
+        var regole = new[] { new RunwayRuleEval("16", "16", "sud", 0, null, RunwaySurface.Any) };
         var rotte = new Dictionary<string, int> { ["16"] = 163 };
 
         var e = RunwaySuggestion.ExplainRules(regole, 70, 15, false, rotte: rotte).Single();
@@ -285,7 +285,7 @@ public class WeatherParsingTests
     [Fact] // U-214: senza vento noto ogni regola dice «vento non noto» e nessuna vince
     public void Senza_vento_noto_nessuna_regola_vince()
     {
-        var regole = new[] { new RunwayRuleEval("16", "16", "sud", null, 5, null, RunwaySurface.Dry) };
+        var regole = new[] { new RunwayRuleEval("16", "16", "sud", 5, null, RunwaySurface.Dry) };
 
         var e = RunwaySuggestion.ExplainRules(regole, null, 0, false, ventoNoto: false).Single();
 
@@ -360,7 +360,7 @@ public class WeatherParsingTests
 
     private static RunwayRuleEval Rule(string dep, string arr, int maxTail = 5, int? maxCross = null,
         RunwaySurface surface = RunwaySurface.Any, string? name = null, DateParity parity = DateParity.Any) =>
-        new(dep, arr, name, null, maxTail, maxCross, surface, null, null, null, parity);
+        new(dep, arr, name, maxTail, maxCross, surface, null, null, null, parity);
 
     [Fact] // la regola si applica se il vento in coda è entro la soglia; altrimenti null (fallback)
     public void Rule_Fires_Within_Tailwind_Limit()
@@ -498,7 +498,7 @@ public class WeatherParsingTests
         // valida solo dal 1 gen (101) al 31 mar (331); l'anno è ignorato.
         var rules = new[]
         {
-            new RunwayRuleEval("16", "16", "inverno", null, 5, null, RunwaySurface.Any,
+            new RunwayRuleEval("16", "16", "inverno", 5, null, RunwaySurface.Any,
                 DateFromMonthDay: 101, DateToMonthDay: 331),
         };
         Assert.NotNull(RunwaySuggestion.EvaluateRules(rules, 160, 12, false, new DateTime(2026, 2, 15, 12, 0, 0, DateTimeKind.Utc)));
@@ -510,7 +510,7 @@ public class WeatherParsingTests
     {
         var rules = new[]
         {
-            new RunwayRuleEval("16", "16", "stagione fredda", null, 5, null, RunwaySurface.Any,
+            new RunwayRuleEval("16", "16", "stagione fredda", 5, null, RunwaySurface.Any,
                 DateFromMonthDay: 1101, DateToMonthDay: 228),
         };
         Assert.NotNull(RunwaySuggestion.EvaluateRules(rules, 160, 12, false, new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc)));
@@ -524,7 +524,7 @@ public class WeatherParsingTests
         new DateTime(2026, 6, giorno, oraLocale - 2, minuti, 0, DateTimeKind.Utc);
 
     private static RunwayRuleEval Notturna(int giorniMask, DateParity parity = DateParity.Any) =>
-        new("16", "16", "notte", null, 5, null, RunwaySurface.Any,
+        new("16", "16", "notte", 5, null, RunwaySurface.Any,
             TimeFromLocalMin: 22 * 60, TimeToLocalMin: 5 * 60,
             DaysOfWeekMask: giorniMask, DateParity: parity);
 
@@ -567,7 +567,7 @@ public class WeatherParsingTests
     {
         var diurna = new[]
         {
-            new RunwayRuleEval("16", "16", "giorno", null, 5, null, RunwaySurface.Any,
+            new RunwayRuleEval("16", "16", "giorno", 5, null, RunwaySurface.Any,
                 TimeFromLocalMin: 6 * 60, TimeToLocalMin: 22 * 60, DaysOfWeekMask: 1 << 0),
         };
         Assert.NotNull(RunwaySuggestion.EvaluateRules(diurna, 160, 12, false, Utc(22, 12)));   // lunedì mezzogiorno

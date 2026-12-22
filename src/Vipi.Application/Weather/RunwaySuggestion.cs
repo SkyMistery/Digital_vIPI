@@ -65,13 +65,13 @@ public sealed record RunwayExclusions(IReadOnlyCollection<string> Departures, IR
 /// Regola di scelta pista (DTO disaccoppiato dalle entità): piste DEP/ARR preferenziali + soglie operative
 /// (coda/traverso massimi, superficie) + filtro temporale opzionale. Tailwind/crosswind sono calcolati dal vento.
 /// </summary>
-public sealed record RunwayRuleEval(string DepRunways, string ArrRunways, string? Name, string? Note,
+public sealed record RunwayRuleEval(string DepRunways, string ArrRunways, string? Name,
     int MaxTailwindKt, int? MaxCrosswindKt, RunwaySurface Surface,
     int? TimeFromLocalMin = null, int? TimeToLocalMin = null, int? DaysOfWeekMask = null, DateParity DateParity = DateParity.Any,
     int? DateFromMonthDay = null, int? DateToMonthDay = null);
 
-/// <summary>Esito: piste DEP/ARR della regola che si applica + nota + indice/nome della regola.</summary>
-public sealed record RunwayRuleResult(string Dep, string Arr, string? Note, int RuleIndex = 0, string? RuleName = null);
+/// <summary>Esito: piste DEP/ARR della regola che si applica + indice/nome della regola.</summary>
+public sealed record RunwayRuleResult(string Dep, string Arr, int RuleIndex = 0, string? RuleName = null);
 
 /// <summary>
 /// Perché una regola si applica o no, nell'ordine in cui il motore controlla: il PRIMO vincolo che non passa.
@@ -229,8 +229,7 @@ public static partial class RunwaySuggestion
         var r = rules[vincente.RuleIndex];
         var dep = string.IsNullOrWhiteSpace(r.DepRunways) ? r.ArrRunways : r.DepRunways;
         var arr = string.IsNullOrWhiteSpace(r.ArrRunways) ? r.DepRunways : r.ArrRunways;
-        return new RunwayRuleResult(dep.Trim(), arr.Trim(),
-            string.IsNullOrWhiteSpace(r.Note) ? null : r.Note!.Trim(), vincente.RuleIndex,
+        return new RunwayRuleResult(dep.Trim(), arr.Trim(), vincente.RuleIndex,
             string.IsNullOrWhiteSpace(r.Name) ? null : r.Name!.Trim());
     }
 

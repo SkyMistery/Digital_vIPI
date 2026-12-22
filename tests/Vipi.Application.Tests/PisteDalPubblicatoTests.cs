@@ -29,7 +29,7 @@ public class PisteDalPubblicatoTests
         new(tipo, "doc", icao, "LIBB", IsPublished: true, HasDraft: false, IsHidden: false,
             ReleaseTarget: tipo, ReleaseKey: icao, DocumentId: 1, EffectiveCycle: pubblicato ? "2609" : null);
 
-    private static readonly RunwayRuleRow[] RegoleVive = { new(1, "34", "34", "Viva", 10, null, RunwaySurface.Any, null) };
+    private static readonly RunwayRuleRow[] RegoleVive = { new(1, "34", "34", "Viva", 10, null, RunwaySurface.Any) };
     private static readonly RunwayRow[] PisteVive =
     {
         new(1, "16", 2400, 160, null, null, null, null, null, NeverDeparture: true),
@@ -58,7 +58,7 @@ public class PisteDalPubblicatoTests
     public async Task Con_sezioni_congelate_decide_il_pubblicato_non_la_casella_viva()
     {
         var (porta, lettore) = Porta();
-        var regolePubblicate = new List<RunwayRuleRow> { new(9, "16", "16", "Pubblicata", 10, null, RunwaySurface.Any, null) };
+        var regolePubblicate = new List<RunwayRuleRow> { new(9, "16", "16", "Pubblicata", 10, null, RunwaySurface.Any) };
         lettore.Chiavi["runwayrules"] = JsonSerializer.Serialize(new AirportRulesView(Array.Empty<AirportRuleRowView>(), regolePubblicate));
         lettore.Chiavi["runways"] = JsonSerializer.Serialize(new AirportRunwaysView(new[]
         {
