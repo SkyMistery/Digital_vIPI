@@ -63,7 +63,7 @@ public class StatsDivisionPageTests : TestContext
             Letture++;
             return Task.FromResult(new StatsTotals(0, 0, 0, 0, 0));
         }
-        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<StatsByKey>();
+        public Task<IReadOnlyList<StatsByKey>> ByPositionAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 20, StatsFilter? fi = null, CancellationToken ct = default) => Task.FromResult(Postazioni);
         public Task<IReadOnlyList<StatsByKey>> ByMonthAsync(int? u, DateTimeOffset f, DateTimeOffset t, StatsFilter? fi = null, CancellationToken ct = default) => Vuoto<StatsByKey>();
         public Task<IReadOnlyList<StatsSessionRow>> SessionsAsync(int? u, DateTimeOffset f, DateTimeOffset t, int l = 50, CancellationToken ct = default) => Vuoto<StatsSessionRow>();
         public Task<StatsSessionDetail?> SessionAsync(long id, CancellationToken ct = default) => Task.FromResult<StatsSessionDetail?>(null);
@@ -85,6 +85,10 @@ public class StatsDivisionPageTests : TestContext
             PosizioneChiesta = (fi, so);
             return Task.FromResult(new StatsRank(0, 3));
         }
+        public Task<StatsPlacements> PlacementsAsync(int u, DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(new StatsPlacements(Array.Empty<StatsPlacement>(), Array.Empty<StatsPlacement>()));
+        public Task<IReadOnlyList<StatsLeader>> LeadersAsync(DateTimeOffset f, DateTimeOffset t, CancellationToken ct = default) => Task.FromResult(Primi);
+        public IReadOnlyList<StatsLeader> Primi { get; set; } = Array.Empty<StatsLeader>();
+        public IReadOnlyList<StatsByKey> Postazioni { get; set; } = Array.Empty<StatsByKey>();
         public Task<DateTimeOffset?> ArchiveStartAsync(int? u, CancellationToken ct = default) => Task.FromResult<DateTimeOffset?>(null);
 
         private static Task<IReadOnlyList<T>> Vuoto<T>() => Task.FromResult<IReadOnlyList<T>>(Array.Empty<T>());
@@ -365,5 +369,25 @@ public class StatsDivisionPageTests : TestContext
         Assert.EndsWith("?p=30&c=LIRF_TWR",
             Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri);
         Assert.Equal(new StatsFilter(null, "LIRF_TWR"), _archivio.ClassificaChiesta.Filtro);
+    }
+
+    /// <summary>Accanto a ogni postazione chi ci ha più ore: col nome breve anche se non è fra i primi in classifica.</summary>
+    [Fact]
+    public void Ogni_postazione_dice_chi_e_in_testa()
+    {
+        _archivio.Postazioni = new[] { new StatsByKey("LIRF_TWR", 9, 36000, 5), new StatsByKey("LIRN_GND", 2, 3600, 1) };
+        _archivio.Primi = new[]
+        {
+            new StatsLeader("LIRF_TWR", 111111, 18000, 7), new StatsLeader("LIRN_GND", 222222, 3600, 1),
+            new StatsLeader("LIML_TWR", 333333, 60, 1),     // non è in elenco: non si mostra
+        };
+        _accessi.Nomi[111111] = "Mario R.";
+        var cut = Render(staff: false, classificaPubblica: true, new NessunaLetturaAeroporti());
+
+        var primi = cut.FindAll(".sx-primo").Select(x => x.TextContent).ToList();
+        Assert.Equal(2, primi.Count);
+        Assert.Contains("Mario R.", primi[0]);
+        Assert.Contains("111111", primi[0]);
+        Assert.Contains("222222", primi[1]);
     }
 }

@@ -2950,6 +2950,13 @@
   <data name="Stats_TopByMovements" xml:space="preserve"><value>Classifica per movimenti</value></data>
   <data name="Stats_RankingEmpty" xml:space="preserve"><value>Nessun turno in questo periodo con questo filtro.</value></data>
   <data name="Stats_PositionRanking" xml:space="preserve"><value>Classifica di {0}</value></data>
+  <data name="Stats_Placements" xml:space="preserve"><value>Le tue posizioni</value></data>
+  <data name="Stats_PlacementsOther" xml:space="preserve"><value>Le sue posizioni</value></data>
+  <data name="Stats_PlacementsHint" xml:space="preserve"><value>per ore, nel periodo scelto</value></data>
+  <data name="Stats_PlacementsByType" xml:space="preserve"><value>Per tipo</value></data>
+  <data name="Stats_PlacementOf" xml:space="preserve"><value>{0}° su {1}</value></data>
+  <data name="Stats_Leader" xml:space="preserve"><value>In testa:</value></data>
+  <data name="Stats_LeaderHours" xml:space="preserve"><value>{0} h · controllori: {1}</value></data>
   <data name="Stats_StaffTools" xml:space="preserve"><value>Strumenti dello staff</value></data>
   <data name="Stats_RankOf" xml:space="preserve"><value>su {0} in divisione · per ore</value></data>
   <data name="Stats_AvgDivision" xml:space="preserve"><value>media della divisione {0}</value></data>

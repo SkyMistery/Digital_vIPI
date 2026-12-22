@@ -537,6 +537,64 @@ public sealed class EfAtcStatsQueries : IAtcStatsQueries
         return new StatsRank(posizione, tutti.Count);
     }
 
+    public async Task<StatsPlacements> PlacementsAsync(
+        int userId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
+    {
+        var tutte = await OrePerNominativoAsync(from, to, ct);
+        return new StatsPlacements(
+            Posti(tutte.Select(r => (r.Vid, StatsFilter.TypeOf(r.Nominativo), r.Secondi)), userId),
+            Posti(tutte.Select(r => (r.Vid, (string?)r.Nominativo, r.Secondi)), userId));
+    }
+
+    public async Task<IReadOnlyList<StatsLeader>> LeadersAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default) =>
+        (await OrePerNominativoAsync(from, to, ct))
+            .GroupBy(r => r.Nominativo)
+            .Select(g =>
+            {
+                var ordine = InOrdine(g.Select(r => (r.Vid, r.Secondi)));
+                return new StatsLeader(g.Key, ordine[0].Vid, ordine[0].Secondi, ordine.Count);
+            })
+            .ToList();
+
+    /// <summary>Le ore di ogni persona su ogni nominativo di <b>oggi</b>, mesi riassunti compresi.</summary>
+    private async Task<List<(int Vid, string Nominativo, long Secondi)>> OrePerNominativoAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        var righe = await Contate(null, from, to)
+            .GroupBy(s => new { s.UserId, s.Callsign })
+            .Select(g => new { g.Key.UserId, g.Key.Callsign, Secondi = g.Sum(s => (long)s.DurationSeconds) })
+            .ToListAsync(ct);
+        var riassunti = await RiassuntiAsync(null, from, to, null, ct);
+        var storia = await StoriaDeiNominativiAsync(ct);
+
+        return righe.Select(r => (r.UserId, r.Callsign, r.Secondi))
+            .Concat(riassunti.Select(r => (r.UserId, r.Callsign, Secondi: r.Seconds)))
+            .Select(r => (r.UserId, Nominativo: storia.Canonical(r.Callsign.Trim()).ToUpperInvariant(), r.Secondi))
+            .ToList();
+    }
+
+    /// <summary>⚠️ Lo stesso ordine di <see cref="ClassificaAsync"/> per ore, VID a spareggio: la pagina della divisione
+    /// filtrata su quella postazione deve dare lo stesso posto.</summary>
+    private static List<(int Vid, long Secondi)> InOrdine(IEnumerable<(int Vid, long Secondi)> ore) =>
+        ore.GroupBy(r => r.Vid)
+            .Select(v => (Vid: v.Key, Secondi: v.Sum(r => r.Secondi)))
+            .OrderByDescending(v => v.Secondi).ThenBy(v => v.Vid).ToList();
+
+    private static List<StatsPlacement> Posti(IEnumerable<(int Vid, string? Chiave, long Secondi)> righe, int userId) =>
+        righe.Where(r => r.Chiave is not null)
+            .GroupBy(r => r.Chiave!)
+            .Select(g =>
+            {
+                var ordine = InOrdine(g.Select(r => (r.Vid, r.Secondi)));
+                var i = ordine.FindIndex(v => v.Vid == userId);
+                return i < 0 ? null : new StatsPlacement(g.Key, new StatsRank(i + 1, ordine.Count), ordine[i].Secondi);
+            })
+            .OfType<StatsPlacement>()
+            .OrderBy(p => p.Rank.TopPercent).ThenBy(p => p.Rank.Position)
+            .ThenByDescending(p => p.Seconds).ThenBy(p => p.Key, StringComparer.Ordinal)
+            .ToList();
+
     public async Task<DateTimeOffset?> ArchiveStartAsync(int? userId, CancellationToken ct = default)
     {
         var q = _db.AtcSessions.AsNoTracking().DiDivisione();

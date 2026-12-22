@@ -723,4 +723,51 @@ public class AtcStatsQueriesTests : IAsyncLifetime
         Assert.Equal(new[] { 444, 111, 222 }, await Vid(null, "LIRF_TWR"));
         Assert.Equal(new[] { 444, 111, 222 }, await Vid(null, "LIRF_N_TWR"));   // un indirizzo salvato col nome vecchio
     }
+
+    /// <summary>I posti della pagina personale sono quelli della classifica filtrata, rinomine e mesi riassunti compresi.</summary>
+    [Fact]
+    public async Task I_posti_sono_quelli_della_classifica_filtrata()
+    {
+        await QuattroPostazioni();
+        await Sessione(6, 222, "LIRF_N_TWR", 9000, giorniFa: 6);
+        await Sessione(7, 111, "LIRN_GND", 600, giorniFa: 7);
+        _db.CallsignAliases.Add(new CallsignAlias { OldCallsign = "LIRF_N_TWR", NewCallsign = "LIRF_TWR" });
+        _db.AtcMonthRollups.Add(new AtcMonthRollup
+        {
+            Month = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), UserId = 555, Callsign = "LIRF_TWR", Sessions = 1, Seconds = 90000,
+        });
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
+
+        var p = await _q.PlacementsAsync(111, Anno.Da, Anno.A);
+
+        // Davanti: 555 (dal riassunto) e 222 (con le ore fatte col nome vecchio).
+        Assert.Equal(new StatsRank(3, 3), p.ByPosition.Single(x => x.Key == "LIRF_TWR").Rank);
+        Assert.Equal(new StatsRank(1, 1), p.ByPosition.Single(x => x.Key == "LIRN_GND").Rank);
+        Assert.Equal(2, p.ByPosition.Count);                    // solo dove ha controllato
+        Assert.Equal(new[] { "GND", "TWR" }, p.ByType.Select(x => x.Key));
+        foreach (var x in p.ByPosition)
+            Assert.Equal(await _q.RankAsync(111, Anno.Da, Anno.A, StatsFilter.Parse(null, x.Key)), x.Rank);
+        foreach (var x in p.ByType)
+            Assert.Equal(await _q.RankAsync(111, Anno.Da, Anno.A, StatsFilter.Parse(x.Key, null)), x.Rank);
+    }
+
+    /// <summary>Il primo di una postazione è il primo della sua classifica, anche a pari ore e dopo una rinomina.</summary>
+    [Fact]
+    public async Task Il_primo_di_ogni_postazione_e_quello_della_sua_classifica()
+    {
+        await QuattroPostazioni();
+        await Sessione(6, 222, "LIRF_N_TWR", 9000, giorniFa: 6);        // col nome vecchio passa davanti a 111
+        await Sessione(7, 100, "LIRF_APP", 1800, giorniFa: 7);          // pari ore con 333: decide il VID
+        _db.CallsignAliases.Add(new CallsignAlias { OldCallsign = "LIRF_N_TWR", NewCallsign = "LIRF_TWR" });
+        await _db.SaveChangesAsync();
+        _db.ChangeTracker.Clear();
+
+        var primi = await _q.LeadersAsync(Anno.Da, Anno.A);
+
+        Assert.Equal(new StatsLeader("LIRF_TWR", 222, 12600, 2), primi.Single(p => p.Position == "LIRF_TWR"));
+        Assert.Equal(new StatsLeader("LIRF_APP", 100, 1800, 2), primi.Single(p => p.Position == "LIRF_APP"));
+        Assert.Equal(4, primi.Count);
+        foreach (var p in primi) Assert.Equal(p.UserId, (await Vid(null, p.Position))[0]);
+    }
 }

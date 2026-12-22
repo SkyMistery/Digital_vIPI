@@ -87,3 +87,12 @@ classifiche di quelle sole. Approvati insieme il filtro per aeroporto o ACC e l'
 - **Elenco e posizione** escono dalla stessa classifica (`ClassificaAsync`), con le ore e poi il VID a spareggio.
 - ⚠️ Per turni, i mesi oltre i dodici restano fuori: il riassunto mensile non ha la chiave del turno (T-030).
 - **Chi vede che cosa non cambia**: classifica pubblica o staff, come prima.
+
+**«Le tue posizioni»** (stesso giorno, pagina personale): per ogni tipo e ogni postazione su cui la persona ha
+controllato, il posto per ore e quanti sono in classifica. In testa il posto relativamente più alto, quindi «3° su 28»
+prima di «1° su 1»; la medaglia (oro) ai primi tre, solo se in classifica sono più di tre. Vale la regola del posto in
+testata: si legge anche a classifica spenta, e perciò `StatsPlacement` non porta né i VID né le ore degli altri.
+
+**Il primo di ogni postazione** (stesso giorno, pagina della divisione): sotto ogni riga di «Per postazione», chi ci ha
+più ore e su quante persone. È classifica a tutti gli effetti, con VID e ore di un altro: sta solo dentro la pagina che
+la classifica la mostra già. Sempre per ore, perché le barre di quell'elenco dicono ore.

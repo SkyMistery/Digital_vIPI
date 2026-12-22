@@ -829,6 +829,10 @@
 :where(.vipi-root) .pos-find .btn{display:inline-flex;align-items:center;gap:7px;flex:none}
 :where(.vipi-root) .sx-hr a.k{text-decoration:none;color:var(--brand-ink-2)}
 :where(.vipi-root) .sx-hr a.k:hover{text-decoration:underline}
+:where(.vipi-root) .sx-posti .sx-sub{margin:0 0 8px}
+:where(.vipi-root) .sx-posti details{margin-top:10px}
+:where(.vipi-root) .sx-primo{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+:where(.vipi-root) .sx-primo b{color:var(--ink)}
 @container (max-width: 760px){
   :where(.vipi-root) .sx-row,:where(.vipi-root) .sx-row.half{grid-template-columns:minmax(0,1fr)}
   :where(.vipi-root) .sx-id{flex-wrap:wrap;gap:14px}

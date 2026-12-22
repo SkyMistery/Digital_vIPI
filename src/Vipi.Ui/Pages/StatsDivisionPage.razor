@@ -360,6 +360,16 @@
                         <span class="sx-bar"><i class="@StatsView.PosClass(r.Key)" style="width:@StatsView.Quota(r.Seconds, _maxOrePostazione)"></i></span>
                         <span class="v">@StatsView.Ore(r.Seconds) h</span>
                         <span class="d">@L["Stats_PositionDetail", r.Sessions, r.Movements]</span>
+                        @if (_primi.TryGetValue(r.Key, out var primo))
+                        {
+                            @* Il primo per ore, qualunque sia l'ordine scelto per la classifica: qui la barra dice ore. *@
+                            <span class="d sx-primo">
+                                @L["Stats_Leader"]
+                                @if (_nomi.TryGetValue(primo.UserId, out var nome)) { <b>@nome</b> }
+                                <VidLink Vid="primo.UserId" SoloNumero="true" />
+                                <span>@L["Stats_LeaderHours", StatsView.Ore(primo.Seconds), primo.Controllers]</span>
+                            </span>
+                        }
                     </li>
                 }
             </ul>
@@ -474,6 +484,9 @@
     /// a chiunque veda la classifica — IVAO lo consente, l'informativa lo dice. Chi non è mai entrato resta un VID.
     /// </summary>
     private IReadOnlyDictionary<int, string> _nomi = new Dictionary<int, string>();
+
+    /// <summary>Il primo per ore di ogni postazione (committente, 22 dicembre 2026).</summary>
+    private IReadOnlyDictionary<string, StatsLeader> _primi = new Dictionary<string, StatsLeader>();
 
     // Quanto si vede: i primi dieci, il resto a richiesta. Interattiva, quindi basta un campo.
     private bool _tuttaClassifica, _tuttiAeroporti, _tuttePostazioniVisibili;
@@ -629,7 +642,12 @@
 
         // I nomi per i suggerimenti: solo di chi è in classifica, e solo di chi il roster conosce.
         _noti = await Roster.GetDisplayNamesAsync(_classifica.Select(c => c.UserId).ToList());
-        _nomi = await Accessi.NomiBreviAsync(_classifica.Select(c => c.UserId).ToList());
+        // Solo delle postazioni in elenco: di quelle tagliate i nomi non servono a nessuno.
+        var inElenco = _perPostazione.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _primi = (await Stats.LeadersAsync(da, a)).Where(p => inElenco.Contains(p.Position))
+            .ToDictionary(p => p.Position, StringComparer.OrdinalIgnoreCase);
+        _nomi = await Accessi.NomiBreviAsync(
+            _classifica.Select(c => c.UserId).Concat(_primi.Values.Select(p => p.UserId)).Distinct().ToList());
 
         _maxClassifica = _classifica.Count == 0 ? 0 : _classifica.Max(c => _ordine switch
         {

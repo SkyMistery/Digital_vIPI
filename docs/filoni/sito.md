@@ -3075,10 +3075,16 @@
   - Classifica per ore, turni o movimenti. Elenco e posizione vengono ora da una derivazione sola (`ClassificaAsync`).
   - Regola in `StatsFilter` (`Vipi.Application`, codice comune); le rinomine e i mesi riassunti seguono il filtro.
     Niente migrazione, niente `deploy/`.
-  - Test: Infrastructure +5, Ui +4. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
+  - **«Le tue posizioni»** nella pagina personale (stesso giorno, committente: «aggiungi anche «le tue posizioni» nella
+    pagina personale»): il posto per ore in ogni tipo e in ogni postazione su cui si è controllato («3° su 28»). Si vede
+    anche a classifica spenta, perché non dice niente degli altri; il collegamento alla classifica c'è solo per chi la
+    può aprire. Una lettura sola (`PlacementsAsync`), stesso ordine della classifica filtrata.
+  - **Il primo di ogni postazione** (committente: «aggiungi anche il primo di ogni postazione»): nell'elenco «Per
+    postazione» della divisione, chi ci ha più ore, col nome breve o il solo VID, e su quante persone. Sempre per ore,
+    qualunque sia l'ordine della classifica (`LeadersAsync`). Lo vede chi vede la classifica.
+  - Test: Infrastructure +7, Ui +7. Provato a schermo su DB nuovo con 900 sessioni inventate: scuro 1280 px, chiaro
     375 px. Non visti: dati veri, la tendina dei suggerimenti aperta.
-  - Proposte non fatte, da decidere: «le tue posizioni» nella pagina personale, il primo di ogni postazione, la
-    classifica del mese.
+  - Proposta non fatta, da decidere: la classifica del mese.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo
