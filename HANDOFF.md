@@ -6,8 +6,10 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026, sera
 >
-> **🔨 1.79.0 in preparazione** (§A173, MINOR senza migrazioni): Sito S139, filtri e ordine delle SID nella vista rapida;
-> S140, via gli avvisi falsi «Trasferimento senza ripiego» fra ACC diversi. Online è la **1.78.0**.
+> **📦 Pronta da caricare: 1.79.0** (§A173, timbro `1.79.0 · c3853f9`, 11 file, zip `14274b1d…`, MINOR senza
+> migrazioni, misurata dalla 1.78.0): Sito S139, filtri e ordine delle SID nella vista rapida; S140, via gli avvisi falsi
+> «Trasferimento senza ripiego» fra ACC diversi (dopo il carico `/vsop/health` deve tornare Healthy). Online è la
+> **1.78.0** finché il committente non carica. ⚠️ Aperto: SDK 10.0.402.
 >
 > ## ▶ Il punto — 22 dicembre 2026
 >

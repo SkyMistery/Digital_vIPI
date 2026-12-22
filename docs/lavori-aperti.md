@@ -43,9 +43,9 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 🔨 A173 — 1.79.0 in preparazione: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
+### 📦 A173 — 1.79.0 PRONTA DA CARICARE: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
 
-MINOR **senza migrazioni**, sopra la **1.78.0** (`59e7243`) che gira. Il committente: «vai».
+MINOR **senza migrazioni**, misurata dalla **1.78.0** (`59e7243`) che gira. Timbro **`1.79.0 · c3853f9`**. Il committente: «vai».
 - **S139** (`fix/sid-vista-rapida` @ `274e1eb7`, CI run 51127760528): nella vista rapida (vista live e pannello della
   ricerca) la tabella SID ha le tendine per FIX, Transition, Type, Cat. e WTC e l'ordine dalle intestazioni, coi
   componenti del documento (`TendineProcedure`, `TestataProcedura`). Solo `Vipi.Ui`.
@@ -55,6 +55,22 @@ MINOR **senza migrazioni**, sopra la **1.78.0** (`59e7243`) che gira. Il committ
 - Conflitto solo in `docs/filoni/sito.md` (tenute le due voci).
 - La terza riga grave, LIPP `LIPP_CE1_CTR` → `LIPP_SW1_CTR`, era un dato: l'elenco delle configurazioni di LIPP è completo,
   acceso in Struttura il 22 dicembre su richiesta del committente.
+
+**11 file** (`solo-11-file-1.79.0`): `Vipi.Application`, `Vipi.Ui` e `Vipi.Host` (dll + pdb), `en/Vipi.Ui.resources.dll`,
+`vipi-theme.css` (+ `.br`, `.gz`) con `endpoints.json`. Confrontati col publish della **1.78.0** (`publish_old/20261222b`):
+482 file, 23 con impronta diversa, nessuno nuovo né sparito; fuori Domain, Infrastructure, MySqlMigrations, Hosting,
+AuroraBridge.Contracts e AuroraProfiles (sorgente invariato, solo MVID; nessuna `const`, nessuna firma pubblica cambiata in
+Application). CSS `vipi-theme.css?v=51dd16ae`. Sha256 dello zip `14274b1d533ac7fddfe6fee6b7eed0143fd8798893894badc4105726f42cd7c9`.
+Build Release 0 avvisi. Suite: 17 riepiloghi su 18 verdi al primo giro (Ui 2170, Infra 2254, E2E 510); in Application
+net8 è caduto `ImportGrigliaTests.Righe_e_celle_senza_chiusura_si_leggono_in_tempo_lineare`, che dà 5 s all'orologio e
+sotto carico li ha superati: codice non toccato, l'assieme da solo è verde 6 volte su 6 (3487). ▶ Il test va reso stabile.
+Prova sul publish win-x64, su una copia del database di sviluppo (col permesso del committente, cancellata), prima la
+1.78.0 e poi la 1.79.0: nessuna migrazione, `Schema 0`, vista live di LIBD_TWR (tendina, due clic sull'intestazione,
+filtri che restano dopo gli aggiornamenti), vista d'area di LIBB_ES_CTR con lo scalo LIBD, 375 px col tasto «Filtri»,
+testi italiani; `pacchetto-verifica.js` 11 controlli verdi. Non visto: S140 sui dati veri — nella copia, di settembre, i
+due avvisi falsi non ci sono nemmeno con la 1.78.0. Foglio `deploy/atc-ivao/LEGGIMI-PACCHETTO-1.79.0.md`.
+
+▶ **Dopo il carico** (committente): `/vsop/health` Healthy e nessun «Trasferimento senza ripiego». Rollback: le rinomine.
 
 ### ✅ A172 — 1.78.0 ONLINE: via le colonne delle note (S135), le statistiche ATC filtrate (S136), la tabella SID/STAR (S137, S138), migrazione DISTRUTTIVA (22 dicembre 2026)
 
