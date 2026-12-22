@@ -6,10 +6,11 @@
 >
 > ## ▶ Il punto — 22 dicembre 2026
 >
-> **🔀 In `main`, non ancora online** (§A172): Sito S135, via le colonne delle note di LVP e regole piste (🔴 migrazione
-> **distruttiva** `TogliNoteDelloScalo`), e S136, filtri, posizioni e classifica del mese nelle statistiche ATC. Online
-> resta la **1.77.0**. ▶ Il pacchetto si prepara a CI verde. 🔴 Prima del carico, in produzione: copia del database e
-> le due domande di `docs/feature/2026-10-21-via-le-note.md` §5, che non devono dare righe. ⚠️ Aperto: SDK 10.0.402.
+> **📦 Pronta da caricare: 1.78.0** (§A172, timbro `1.78.0 · 192fd83`, 19 file, zip `84d4e143…`, MINOR con una
+> migrazione **DISTRUTTIVA**, misurata dalla 1.77.0): Sito S135, via le colonne delle note di LVP e regole piste
+> (`TogliNoteDelloScalo`), e S136, filtri, posizioni e classifica del mese nelle statistiche ATC. Online è la **1.77.0**
+> finché il committente non carica. 🔴 Prima del carico, in produzione: copia del database e le due domande del foglio,
+> che non devono dare righe; indietro si torna solo con la copia. ⚠️ Aperto: SDK 10.0.402.
 >
 > ## ▶ Il punto — 4 novembre 2026
 >

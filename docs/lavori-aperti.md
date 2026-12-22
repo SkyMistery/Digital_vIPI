@@ -43,9 +43,11 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
-### 🔀 A172 — In `main`: via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
+### 📦 A172 — 1.78.0 PRONTA DA CARICARE: via le colonne delle note (S135) e le statistiche ATC filtrate (S136), migrazione DISTRUTTIVA (22 dicembre 2026)
 
-Fusi su richiesta del committente («Fondi S135 e S136»). Online resta la 1.77.0.
+MINOR con **una migrazione distruttiva** — 🔴 **non si torna indietro con le rinomine** —, misurata dalla **1.77.0**
+(`5135ae6`) che gira. Timbro **`1.78.0 · 192fd83`**. Fusi su richiesta del committente («Fondi S135 e S136»); CI di `main`
+verde sulla fusione (`e8b254e1`, run 51105170331). Online resta la 1.77.0 finché il committente non carica.
 - **S135** (`sito/lavori` @ `29a3f664`, CI run 51080400399, fusione `a837374e`): migrazione `TogliNoteDelloScalo`
   (SQLite `20261222140102`, MySQL `20261222140128`), `DropColumn` di `AirportLvpMinima.Note` e
   `AirportRunwayRules.Note`; via i due traslochi della 1.71.0 e il codice delle note. Le release di prima del 21 ottobre
@@ -58,8 +60,23 @@ Fusi su richiesta del committente («Fondi S135 e S136»). Online resta la 1.77.
   all'atteso (App 3485, Infra 2254, Ui 2156, E2E 510).
 - ⏸ **S96** tabellone resta fuori (`fix/tabellone`). `lab/f3` non toccato (non fuso per scelta del committente).
 
+**19 file** (`solo-19-file-1.78.0`): Domain, Application, Infrastructure.MySqlMigrations, Infrastructure, Hosting, Ui,
+Host (dll + pdb), `en/Vipi.Ui.resources.dll`, `vipi-theme.css` (+ `.br`, `.gz`) e `endpoints.json`, confrontati col
+publish della **1.77.0** (`publish_old/20261104a`): 482 file, 23 con impronta diversa, nessuno nuovo né sparito; fuori
+AuroraBridge.Contracts e AuroraProfiles (sorgente invariato, solo MVID). L'unica `const` toccata è `NotaMassima`, tolta.
+CSS `vipi-theme.css?v=cda51b2c`. Zip 6,97 MB, sha256 `84d4e1431525b17d139afcec3397112ebcdf36f4f8855375de13410813bf7628`.
+Prova sul percorso della produzione, su una copia del database di sviluppo (col permesso del committente, cancellata a
+fine prova): una nota LVP a LIBD e una nota di regola a LIBR scritte a mano; publish win-x64 della 1.77.0 → note passate
+nei paragrafi, colonne vuote; publish win-x64 della 1.78.0 → `TogliNoteDelloScalo` applicata, due colonne sparite, testi
+ancora negli editor, `Schema 0`, nessun errore nel log. S136 sulle 24 849 sessioni vere della copia: filtri per tipo,
+postazione, aeroporto e ACC, ordine per turni, mese di agosto, «Le tue posizioni», testi italiani, 375 px senza
+scorrimento laterale; la pagina della divisione risponde in 1,3 s al primo giro (0,2 s la 1.77.0, che però era già
+calda) e in 0,33 s su «Tutto». `pacchetto-verifica.js` 11 controlli verdi (`TERMINE=LIBB`). Non visti: MariaDB fuori
+dalla CI, una pubblicazione di prima del 21 ottobre con le note. Foglio `deploy/atc-ivao/LEGGIMI-PACCHETTO-1.78.0.md`.
+
 🔴 **Prima del carico** (committente, in produzione): copia del database, e le due domande della carta §5 senza righe. La
 versione nuova non ha più il trasloco: una nota rimasta nelle colonne andrebbe persa.
+▶ **Dopo il carico**: `Schema 0`; le statistiche della divisione sui dati veri, coi tempi. Rollback: solo con la copia.
 
 ### ✅ A171 — 1.77.0 ONLINE: i documenti con sezioni vuote in «Sezioni da scrivere» (S134) (4 novembre 2026)
 
