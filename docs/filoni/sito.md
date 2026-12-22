@@ -3123,6 +3123,19 @@
     niente `deploy/`, niente codice comune. Test: Ui +4.
   - **Difetto trovato a schermo**: con la pista in uso senza procedure sue la sezione si apriva vuota, nessuna pista accesa
     (sulle STAR capita). Ora parte da «Tutte». Provato: SID e STAR, scuro 1280 px, chiaro 375 px, dati inventati.
+- 🟢 **S139** (22-dic, committente in chat: «ora mi dai la stessa possibilità anche nelle tabelle delle sid in airport quick
+  view nella modalità live?»). Ramo `fix/sid-vista-rapida`, da `main` @ `dd3006db`.
+  - Le tendine per colonna e l'ordine dalle intestazioni (S137–S138) anche nella tabella SID della vista rapida, accanto
+    alla ricerca e alle chip della pista che c'erano già. Cambiando scalo si riparte puliti.
+  - La tabella è uscita dal pannello in un componente suo (`SidRapide`), che si può provare; le tendine e le intestazioni
+    sono due pezzi soli (`TendineProcedure`, `TestataProcedura`) usati anche dal documento (`AirportSids`).
+  - Da telefono le tendine stanno dietro il tasto «Filtri»: lì lo spazio sopra la tabella era già stato tolto a tutto.
+  - Si può filtrare per Type anche se qui la colonna non c'è: la tendina accesa dice perché mancano righe.
+  - Solo `Vipi.Ui`: niente migrazione, niente `deploy/`, niente codice comune. Test: Ui +5 (`SidRapideTests`).
+  - Da telefono l'intestazione è «Tran.» come nel documento (committente: «aggiungi anche «Tran.» sul telefono»): la
+    parola intera finiva addosso a «Initial climb», già prima di questo lavoro.
+  - Provato nella vista live di LIRF_TWR con 23 SID inventate: filtri, ordine e pista insieme, tutto fermo dopo un battito
+    del feed, scuro 1280 px, chiaro 375 px. Non visti: dati veri, la vista d'area, il pannello aperto dalla ricerca.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo

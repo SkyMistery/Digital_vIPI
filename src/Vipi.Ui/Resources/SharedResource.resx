@@ -448,6 +448,7 @@
   <data name="Airport_ProcCount" xml:space="preserve"><value>{0} su {1}</value></data>
   <data name="Airport_ProcNone" xml:space="preserve"><value>Nessuna {0} con questi filtri.</value></data>
   <data name="Airport_ProcSort" xml:space="preserve"><value>Ordina per questa colonna; al terzo clic torna l'ordine del documento</value></data>
+  <data name="Aqp_Filters" xml:space="preserve"><value>Filtri</value></data>
   <data name="Airport_Use" xml:space="preserve"><value>Uso</value></data>
   <data name="Airport_LengthM" xml:space="preserve"><value>Lung. (m)</value></data>
   <data name="Airport_RwyLegend" xml:space="preserve"><value>In &lt;span class="rwy-key arr"&gt;verde gli arrivi&lt;/span&gt; e &lt;span class="rwy-key dep"&gt;blu le partenze&lt;/span&gt; consigliati</value></data>
@@ -2506,7 +2507,6 @@
   <data name="Aqp_SearchSid" xml:space="preserve"><value>Cerca un punto o una SID…</value></data>
   <data name="Aqp_SidRadio" xml:space="preserve"><value>In radio la SID si legge con il nome completo: {0} si dice «{1}» ({2}).</value></data>
   <data name="Aqp_ClearSearch" xml:space="preserve"><value>Togli la ricerca</value></data>
-  <data name="Aqp_SidCount" xml:space="preserve"><value>{0} SID</value></data>
   <data name="Aqp_NoSidMatch" xml:space="preserve"><value>Nessuna SID per «{0}».</value></data>
   <data name="Aqp_ColTransition" xml:space="preserve"><value>Transizione</value></data>
   <data name="Aqp_NoSid" xml:space="preserve"><value>Nessuna SID.</value></data>

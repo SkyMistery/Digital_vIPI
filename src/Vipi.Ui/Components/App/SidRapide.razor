@@ -1,0 +1,162 @@
+@* La tabella SID della vista rapida d'aeroporto (vista live e pannelli): stesse righe del documento, meno colonne. Sta in un
+   componente suo perché ha uno stato suo — ricerca, filtri, ordine — che non deve passare dal pannello, il quale si
+   ridisegna a ogni battito del feed. Filtri e ordine sono quelli del documento (committente, 22 dicembre 2026). *@
+@inject IStringLocalizer<SharedResource> L
+
+@{
+    var filtro = _f with { Pista = Pista };
+    var sids = _ordine.Applica(Righe.Where(filtro.Combacia)).ToList();
+    // Cat. e WTC restano opzionali: sono decorazioni, e una colonna vuota su TUTTE le righe dello
+    // scalo ruba larghezza senza dire niente. Transition e Condition NO — ci sono sempre, come nel
+    // documento completo (richiesta del committente, 5 settembre 2026).
+    //
+    // 🔴 Si guarda `Righe`, cioe' TUTTE le SID dello scalo, NON le righe filtrate: legandole al
+    // filtro la tabella cambiava numero di colonne mentre si digitava (visto a schermo su LIRN —
+    // cercando «AGNIS» la riga passava da sette celle a cinque). Una colonna che va e viene non si
+    // legge come «qui non c'e' il dato», si legge come un guasto.
+    var showCat = Righe.Any(s => s.Cat != "—");
+    var showWtc = Righe.Any(s => s.Wtc != "—");
+}
+@* In radio la SID si dice col nome COMPLETO (committente, 1 ottobre 2026), con l'esempio preso dalla prima SID
+   dello scalo che ha un nome completo diverso dal codice: cambia la tabella, cambia l'esempio.
+   Nota e ricerca sulla stessa riga (`.sid-bar`, committente, 1 ottobre 2026); stretto, la ricerca va a capo. *@
+<div class="sid-bar">
+@if (EsempioRadio is { } es)
+{
+    @* Da telefono la frase si riduce all'icona, e si apre toccandola (committente, 1 ottobre 2026): erano tre
+       righe sopra la tabella. Da schermo largo l'icona non fa niente e la frase c'è sempre (`.pw-600`; il tablet la vede intera). *@
+    var frase = L["Aqp_SidRadio", es.Codice, es.Completo, es.Fonia].Value;
+    <p class="muted sid-radio @(_radioAperta ? "open" : null)"><button type="button" class="sid-radio-btn"
+            aria-expanded="@(_radioAperta ? "true" : "false")" title="@frase" aria-label="@frase"
+            @onclick="() => _radioAperta = !_radioAperta"><Icon Name="radio" Size="13" /></button> <span class="sid-radio-t">@frase</span></p>
+}
+@if (Righe.Count > 0)
+{
+    @* Cercare per PUNTO o per CODICE: in una lista di ottanta SID il filtro per pista non basta, e
+       chi controlla cerca il punto che gli ha detto il pilota. La ricerca guarda anche la
+       transition, che e' un punto anche lei. *@
+    <div class="sid-find">
+        <CampoTesto type="search" autocomplete="off" Valore="@_f.Testo" OnInput="Cerca"
+                    placeholder="@L["Aqp_SearchSid"]" aria-label="@L["Aqp_SearchSid"]" />
+        @if (_f.Attivo)
+        {
+            <button type="button" class="btn ghost sid-find-x" @onclick="() => _f = new()"
+                    title="@L["Stats_FilterClear"]" aria-label="@L["Stats_FilterClear"]">✕</button>
+            <span class="muted sid-find-n" role="status">@L["Airport_ProcCount", sids.Count, Righe.Count]</span>
+        }
+        @* Da telefono le tendine stanno dietro questo tasto: sono tre righe sopra la tabella, e lì lo spazio
+           è stato già tolto a tutto il resto (1 ottobre 2026). Da schermo largo il tasto non c'è. *@
+        <button type="button" class="btn ghost sid-tendine-btn" aria-expanded="@(_tendineAperte ? "true" : "false")"
+                @onclick="() => _tendineAperte = !_tendineAperte">@L["Aqp_Filters"]</button>
+    </div>
+    <div class="sid-tendine @(_tendineAperte ? "open" : null)" role="group" aria-label="@L["Airport_ProcFilters"]">
+        <TendineProcedure Righe="Righe" Filtro="filtro" FiltroChanged="f => _f = f" Tutti="@L["Airport_FilterAny"]" />
+    </div>
+}
+</div>
+@if (sids.Count > 0)
+{
+    <div class="tbl-scroll">
+    <table class="res-table sid-table sid-quick">
+        <thead>
+            <tr>
+                @* Dal resx (revisione 3, U-253): erano scritte a mano, mezze in italiano («Punto», «Salita
+                   iniz.») e mezze in inglese («Transition», «Condition»), e restavano cosi' in tutte e
+                   due le lingue. *@
+                <TestataProcedura Class="col-fix" Colonna="ColonnaProcedura.Fix" @bind-Ordine="_ordine" Titolo="@L["Airport_ProcSort"]">@L["Ape_PointFix"]</TestataProcedura>
+                <TestataProcedura Class="col-sid" Colonna="ColonnaProcedura.Nome" @bind-Ordine="_ordine" Titolo="@L["Airport_ProcSort"]">SID</TestataProcedura>
+                <TestataProcedura Class="col-trans" Colonna="ColonnaProcedura.Transition" @bind-Ordine="_ordine" Titolo="@L["Airport_ProcSort"]"><span class="th-lungo">@L["Aqp_ColTransition"]</span><abbr class="th-corto" title="@L["Aqp_ColTransition"]">Tran.</abbr></TestataProcedura>
+                <TestataProcedura Class="col-climb" Colonna="ColonnaProcedura.Climb" @bind-Ordine="_ordine" Titolo="@L["Airport_ProcSort"]">@L["Ape_InitialClimb"]</TestataProcedura>
+                @if (showCat) { <TestataProcedura Class="col-cat" Colonna="ColonnaProcedura.Cat" @bind-Ordine="_ordine" Titolo="@L["Airport_ProcSort"]">Cat.</TestataProcedura> }
+                @if (showWtc) { <TestataProcedura Class="col-wtc" Colonna="ColonnaProcedura.Wtc" @bind-Ordine="_ordine" Titolo="@L["Airport_ProcSort"]">WTC</TestataProcedura> }
+                <th class="col-cond">@L["Ape_Condition"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @* Da telefono la colonna «condizione» non c'è: la condizione si apre TOCCANDO la riga, in una riga sotto
+               (committente, 1 ottobre 2026). Da schermo largo la colonna c'è e la riga sotto non si vede mai
+               (vipi-theme.css, `.pw-600`; il tablet le vede come lo schermo largo). Solo le SID che una condizione ce l'hanno si aprono. *@
+            @foreach (var s in sids)
+            {
+                var row = s;
+                var conCond = !string.IsNullOrWhiteSpace(s.Condition) && s.Condition != "—";
+                var aperta = conCond && _condAperte.Contains(row);
+                <tr class="@(conCond ? "has-cond" : null) @(aperta ? "cond-open" : null)">
+                    <td class="col-fix"><b>@s.Fix</b></td>
+                    @* Il gesto è un <button> sul NOME della SID, non un clic sulla riga: tastiera e lettore di schermo
+                       lo devono raggiungere (StructureAccessibilityTests). Da schermo largo ha l'aspetto del testo. *@
+                    <td class="col-sid">@if (conCond)
+                        {
+                            <button type="button" class="sid-cond-btn" aria-expanded="@(aperta ? "true" : "false")"
+                                    @onclick="() => ApriCondizione(row)">@s.Name</button>
+                        }
+                        else { @s.Name }</td>
+                    <td class="col-trans">@s.Transition</td>
+                    <td class="col-climb">@AirportViewFormat.InitialClimb(s.InitialClimb, TransitionAltitudeFt)</td>
+                    @if (showCat) { <td class="col-cat">@s.Cat</td> }
+                    @if (showWtc) { <td class="col-wtc">@s.Wtc</td> }
+                    <td class="col-cond">@s.Condition</td>
+                </tr>
+                @if (aperta)
+                {
+                    <tr class="sid-cond-row"><td colspan="7"><span class="muted">@L["Ape_Condition"]:</span> @s.Condition</td></tr>
+                }
+            }
+        </tbody>
+    </table>
+    </div>
+}
+else if (_f.Attivo)
+{
+    @* Solo la ricerca: si ripete quel che si è cercato. Con una tendina accesa il motivo può essere lei. *@
+    <p class="muted" style="font-size:13px;margin:0">@((_f with { Testo = "" }).Attivo ? L["Airport_ProcNone", "SID"] : L["Aqp_NoSidMatch", _f.Testo])</p>
+}
+else if (HaPiste)
+{
+    <p class="muted" style="font-size:13px;margin:0">@(Pista is null ? L["Aqp_NoSid"] : L["Aqp_NoSidRunway", Pista])</p>
+}
+
+@code {
+    /// <summary>Le SID già derivate, le stesse del documento completo.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<AirportSidRowView> Righe { get; set; } = Array.Empty<AirportSidRowView>();
+
+    /// <summary>La pista scelta sopra, nel pannello; <c>null</c> = tutte.</summary>
+    [Parameter] public string? Pista { get; set; }
+
+    /// <summary>Lo scalo ha piste: senza, «nessuna SID» non direbbe niente.</summary>
+    [Parameter] public bool HaPiste { get; set; }
+    [Parameter] public int? TransitionAltitudeFt { get; set; }
+
+    private FiltroProcedure _f = new();
+    private OrdineProcedure _ordine = new();
+    private bool _tendineAperte;
+
+    private void Cerca(ChangeEventArgs e) => _f = _f with { Testo = e.Value?.ToString() ?? "" };
+
+    /// <summary>SID con la condizione aperta (da telefono, dove la colonna non c'è).</summary>
+    private readonly HashSet<AirportSidRowView> _condAperte = new();
+
+    /// <summary>Frase sulla radio aperta (da telefono, dove di partenza è solo l'icona).</summary>
+    private bool _radioAperta;
+
+    private void ApriCondizione(AirportSidRowView s)
+    {
+        if (string.IsNullOrWhiteSpace(s.Condition) || s.Condition == "—") return;
+        if (!_condAperte.Remove(s)) _condAperte.Add(s);
+    }
+
+    /// <summary>La prima SID dello scalo col nome completo diverso dal codice, per l'esempio della nota radio.</summary>
+    private (string Codice, string Completo, string Fonia)? EsempioRadio
+    {
+        get
+        {
+            foreach (var s in Righe)
+            {
+                var completo = Vipi.Application.Content.CercaProcedura.NomeCompleto(s);
+                if (string.Equals(completo, s.Name, StringComparison.OrdinalIgnoreCase)) continue;
+                if (Vipi.Application.Content.CercaProcedura.Fonia(completo) is { } fonia) return (s.Name, completo, fonia);
+            }
+            return null;
+        }
+    }
+}

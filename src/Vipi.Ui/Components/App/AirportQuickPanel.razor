@@ -94,117 +94,8 @@ else
         }
 
 
-        @{
-            var sids = FilteredSids().ToList();
-            // Cat. e WTC restano opzionali: sono decorazioni, e una colonna vuota su TUTTE le righe dello
-            // scalo ruba larghezza senza dire niente. Transition e Condition NO — ci sono sempre, come nel
-            // documento completo (richiesta del committente, 5 settembre 2026).
-            //
-            // 🔴 Si guarda `_sids`, cioe' TUTTE le SID dello scalo, NON le righe filtrate: legandole al
-            // filtro la tabella cambiava numero di colonne mentre si digitava (visto a schermo su LIRN —
-            // cercando «AGNIS» la riga passava da sette celle a cinque). Una colonna che va e viene non si
-            // legge come «qui non c'e' il dato», si legge come un guasto.
-            var showCat = _sids.Any(s => s.Cat != "—");
-            var showWtc = _sids.Any(s => s.Wtc != "—");
-        }
-        @* In radio la SID si dice col nome COMPLETO (committente, 1 ottobre 2026), con l'esempio preso dalla prima SID
-           dello scalo che ha un nome completo diverso dal codice: cambia la tabella, cambia l'esempio.
-           Nota e ricerca sulla stessa riga (`.sid-bar`, committente, 1 ottobre 2026); stretto, la ricerca va a capo. *@
-        <div class="sid-bar">
-        @if (EsempioRadio is { } es)
-        {
-            @* Da telefono la frase si riduce all'icona, e si apre toccandola (committente, 1 ottobre 2026): erano tre
-               righe sopra la tabella. Da schermo largo l'icona non fa niente e la frase c'è sempre (`.pw-600`; il tablet la vede intera). *@
-            var frase = L["Aqp_SidRadio", es.Codice, es.Completo, es.Fonia].Value;
-            <p class="muted sid-radio @(_radioAperta ? "open" : null)"><button type="button" class="sid-radio-btn"
-                    aria-expanded="@(_radioAperta ? "true" : "false")" title="@frase" aria-label="@frase"
-                    @onclick="() => _radioAperta = !_radioAperta"><Icon Name="radio" Size="13" /></button> <span class="sid-radio-t">@frase</span></p>
-        }
-        @if (_sids.Count > 0)
-        {
-            @* Cercare per PUNTO o per CODICE: in una lista di ottanta SID il filtro per pista non basta, e
-               chi controlla cerca il punto che gli ha detto il pilota. La ricerca guarda anche la
-               transition, che e' un punto anche lei. *@
-            @* 🔴 NIENTE `value="@_q"` su questo campo, ed è misurato, non una preferenza. Riscrivendo il
-               `value` a ogni tasto il server rimanda indietro il testo di UN GIRO PRIMA: tenendo premuto
-               Backspace i caratteri cancellati ricompaiono (otto Backspace, tre caratteri sopravvissuti su
-               «AGNI7G» — visto a schermo su LIRN il 5 settembre 2026, a ritmo umano di 120 ms).
-               Senza `value` il testo lo tiene il browser, che è l'unico che sa dove sta il cursore, e `_q`
-               ne è lo specchio. Quando invece siamo NOI a doverlo svuotare — la ✕, o un aeroporto diverso —
-               si cambia `@key`: l'elemento viene ricreato, ed è l'unico modo di scriverci dentro dal server
-               senza rimettersi in mezzo mentre uno digita. *@
-            <div class="sid-find">
-                <input @key="_gen" type="search" @oninput="OnQuery" autocomplete="off"
-                       placeholder="@L["Aqp_SearchSid"]" aria-label="@L["Aqp_SearchSid"]" />
-                @if (_q.Length > 0)
-                {
-                    <button type="button" class="btn ghost sid-find-x" @onclick="Azzera"
-                            title="@L["Aqp_ClearSearch"]">✕</button>
-                    <span class="muted sid-find-n">@L["Aqp_SidCount", sids.Count]</span>
-                }
-            </div>
-        }
-        </div>
-        @if (sids.Count > 0)
-        {
-            <div class="tbl-scroll">
-            <table class="res-table sid-table sid-quick">
-                <thead>
-                    <tr>
-                        @* Dal resx (revisione 3, U-253): erano scritte a mano, mezze in italiano («Punto», «Salita
-                           iniz.») e mezze in inglese («Transition», «Condition»), e restavano cosi' in tutte e
-                           due le lingue. *@
-                        <th class="col-fix">@L["Ape_PointFix"]</th>
-                        <th class="col-sid">SID</th>
-                        <th class="col-trans">@L["Aqp_ColTransition"]</th>
-                        <th class="col-climb">@L["Ape_InitialClimb"]</th>
-                        @if (showCat) { <th class="col-cat">Cat.</th> }
-                        @if (showWtc) { <th class="col-wtc">WTC</th> }
-                        <th class="col-cond">@L["Ape_Condition"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @* Da telefono la colonna «condizione» non c'è: la condizione si apre TOCCANDO la riga, in una riga sotto
-                       (committente, 1 ottobre 2026). Da schermo largo la colonna c'è e la riga sotto non si vede mai
-                       (vipi-theme.css, `.pw-600`; il tablet le vede come lo schermo largo). Solo le SID che una condizione ce l'hanno si aprono. *@
-                    @foreach (var s in sids)
-                    {
-                        var row = s;
-                        var conCond = !string.IsNullOrWhiteSpace(s.Condition) && s.Condition != "—";
-                        var aperta = conCond && _condAperte.Contains(row);
-                        <tr class="@(conCond ? "has-cond" : null) @(aperta ? "cond-open" : null)">
-                            <td class="col-fix"><b>@s.Fix</b></td>
-                            @* Il gesto è un <button> sul NOME della SID, non un clic sulla riga: tastiera e lettore di schermo
-                               lo devono raggiungere (StructureAccessibilityTests). Da schermo largo ha l'aspetto del testo. *@
-                            <td class="col-sid">@if (conCond)
-                                {
-                                    <button type="button" class="sid-cond-btn" aria-expanded="@(aperta ? "true" : "false")"
-                                            @onclick="() => ApriCondizione(row)">@s.Name</button>
-                                }
-                                else { @s.Name }</td>
-                            <td class="col-trans">@s.Transition</td>
-                            <td class="col-climb">@FormatInitialClimb(s.InitialClimb)</td>
-                            @if (showCat) { <td class="col-cat">@s.Cat</td> }
-                            @if (showWtc) { <td class="col-wtc">@s.Wtc</td> }
-                            <td class="col-cond">@s.Condition</td>
-                        </tr>
-                        @if (aperta)
-                        {
-                            <tr class="sid-cond-row"><td colspan="7"><span class="muted">@L["Ape_Condition"]:</span> @s.Condition</td></tr>
-                        }
-                    }
-                </tbody>
-            </table>
-            </div>
-        }
-        else if (_q.Length > 0)
-        {
-            <p class="muted" style="font-size:13px;margin:0">@L["Aqp_NoSidMatch", _q]</p>
-        }
-        else if (_runways.Count > 0)
-        {
-            <p class="muted" style="font-size:13px;margin:0">@(_selRwy == "all" ? L["Aqp_NoSid"] : L["Aqp_NoSidRunway", _selRwy])</p>
-        }
+        @* `@key`: un altro scalo riparte da filtri, ricerca e ordine puliti. *@
+        <SidRapide @key="Icao" Righe="_sids" Pista='@(_selRwy == "all" ? null : _selRwy)' HaPiste="_runways.Count > 0" TransitionAltitudeFt="_ta" />
     </div>
 }
 
@@ -255,25 +146,6 @@ else
     /// </summary>
     private IReadOnlyList<AirportSidRowView> _sids = Array.Empty<AirportSidRowView>();
 
-    /// <summary>Testo cercato: punto, codice SID o transition. Vuoto = tutte.</summary>
-    private string _q = "";
-
-    /// <summary>Generazione del campo di ricerca: cambiarla lo fa RICREARE, ed è così che il server lo
-    /// svuota senza riscrivergli dentro mentre si digita (vedi il commento accanto all'input).</summary>
-    private int _gen;
-
-    /// <summary>SID con la condizione aperta (da telefono, dove la colonna non c'è).</summary>
-    private readonly HashSet<AirportSidRowView> _condAperte = new();
-
-    /// <summary>Frase sulla radio aperta (da telefono, dove di partenza è solo l'icona).</summary>
-    private bool _radioAperta;
-
-    private void ApriCondizione(AirportSidRowView s)
-    {
-        if (string.IsNullOrWhiteSpace(s.Condition) || s.Condition == "—") return;
-        if (!_condAperte.Remove(s)) _condAperte.Add(s);
-    }
-
     // Risolti dallo scope proprio (OwningComponentBase): context isolato dal circuito.
     private IVipiViewService ViewService = default!;
     private IAirportEditingService AirportProfile = default!;
@@ -296,7 +168,7 @@ else
 
         _view = null; _profile = null; _decisive = null; _ta = null; _transition = AirportTransitionView.Empty;
         _qnh = null; _wind = null; _sugg = (null, null); _runways = new(); _selRwy = "all";
-        _sids = Array.Empty<AirportSidRowView>(); Azzera();   // aeroporto diverso: il campo si svuota davvero
+        _sids = Array.Empty<AirportSidRowView>();
 
         _radarHref = null;
         // Documento pubblico dell'aeroporto (rispetta la release effettiva del ciclo, come /airports).
@@ -413,44 +285,5 @@ else
         return $"{_sugg.Dep ?? "—"} dep · {_sugg.Arr ?? "—"} arr";
     }
 
-    /// <summary>
-    /// Le righe da mostrare: pista scelta (le SID senza pista valgono per tutte) più il testo cercato.
-    /// L'ordine e il filtro AIRAC li ha già fatti la derivazione.
-    /// </summary>
-    /// <summary>La prima SID dello scalo col nome completo diverso dal codice, per l'esempio della nota radio.</summary>
-    private (string Codice, string Completo, string Fonia)? EsempioRadio
-    {
-        get
-        {
-            foreach (var s in _sids)
-            {
-                var completo = Vipi.Application.Content.CercaProcedura.NomeCompleto(s);
-                if (string.Equals(completo, s.Name, StringComparison.OrdinalIgnoreCase)) continue;
-                if (Vipi.Application.Content.CercaProcedura.Fonia(completo) is { } fonia) return (s.Name, completo, fonia);
-            }
-            return null;
-        }
-    }
-
-    private IEnumerable<AirportSidRowView> FilteredSids()
-    {
-        var q = _q.Trim();
-        return _sids
-            .Where(s => _selRwy == "all" || s.Runway == "—"
-                        || s.Runway.Equals(_selRwy, StringComparison.OrdinalIgnoreCase))
-            .Where(s => AirportViewFormat.SidMatches(s, q));
-    }
-
-    private void OnQuery(ChangeEventArgs e) => _q = e.Value?.ToString() ?? "";
-
-    /// <summary>Svuota la ricerca: il testo E l'elemento, o il campo resterebbe scritto a schermo.</summary>
-    private void Azzera()
-    {
-        _q = "";
-        _gen++;
-    }
-
     private static string? Norm(string? r) => string.IsNullOrWhiteSpace(r) ? null : r.Trim();
-
-    private string FormatInitialClimb(string? raw) => AirportViewFormat.InitialClimb(raw, _ta);
 }
