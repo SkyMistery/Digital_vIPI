@@ -405,7 +405,7 @@
     /// La freccia va a destra quando si decolla/atterra dalla testata di SINISTRA.
     /// <para>⚠️ Le DUE testate in uso — arrivi da una, partenze dall'altra — la freccia segue le PARTENZE
     /// (committente, 15 settembre 2026). Nessuna delle due in uso (freccia grigia): a destra, per convenzione.
-    /// Stessa regola in vipi-awos.js (`striscia_`).</para>
+    /// Stessa regola in vipi-awos.js (`derivata`).</para>
     /// </summary>
     private static bool PuntaADestra(bool attivaSx, bool attivaDx, bool destraInPartenza) =>
         attivaSx && attivaDx ? !destraInPartenza : attivaSx || !attivaDx;

@@ -25,10 +25,10 @@
   var vista = null;            // l'ultimo AwosView letto dal server
   var parole = { wx: [], nubi: [] };   // le due righe gia' scritte a parole dal server
   var scritte = null;                  // e tutte le altre scritte fisse, composte dal server
-  // blocco -> 'L' | 'R' | undefined: la testata scelta A MANO, se qualcuno l'ha scelta.
-  // ⚠️ Non piu' un booleano «invertita»: su una striscia dove nessuna testata risulta in uso (vento calmo)
-  // invertire non faceva NIENTE — si cliccava e non cambiava nulla. Ora il clic SCEGLIE, e il giro e'
-  // derivata → sinistra → destra → derivata.
+  // blocco -> 'L' | 'R' | undefined: la testata da cui parte la freccia girata A MANO. C'e' solo se e' DIVERSA
+  // da quella derivata: quando coincidono si dimentica (`riconcilia`) e la freccia torna automatica.
+  // ⚠️ Due stati, e ogni clic ruota (S141, committente, 22 dicembre 2026). Il giro a tre di prima (derivata →
+  // sinistra → destra → derivata) aveva sempre un clic che cambiava il colore e non la direzione.
   var manuale = {};
   var timers = [];
   var ultimoDato = 0;          // Date.now() dell'ultima lettura riuscita
@@ -156,6 +156,7 @@
   function disegna() {
     if (!vista) return;
     var m = vista.metar;
+    riconcilia();                              // prima della riga della pista in uso, che dice «manual»
 
     testo($('[data-awos="qnh"]'), m && m.qnhHpa != null ? String(m.qnhHpa) : '----');
     testo($('[data-awos="temp"]'), m && m.tempC != null ? String(m.tempC) : '--');
@@ -211,21 +212,37 @@
     });
   }
 
-  function striscia_(i, striscia) {
-    var scelta = manuale[i];
-    var attivaSx = scelta ? scelta === 'L' : eAttiva(striscia.left && striscia.left.ident);
-    var attivaDx = scelta ? scelta === 'R' : (striscia.right && eAttiva(striscia.right.ident));
+  // Da quale testata parte la freccia secondo la pista in uso, e se una pista in uso c'e'.
+  function derivata(striscia) {
+    var attivaSx = eAttiva(striscia.left && striscia.left.ident);
+    var attivaDx = !!striscia.right && eAttiva(striscia.right.ident);
 
     // Le testate restano arancioni: la pista in uso la dice SOLO la freccia, nel senso di marcia (dalla
     // testata in uso verso l'altra). Tutt'e due in uso (arrivi da una, partenze dall'altra): seguono le
     // PARTENZE. ⚠️ Stessa regola di `PuntaADestra` in AwosPage.razor.
     var destraInPartenza = !!(striscia.right && vista.attiva && contiene(vista.attiva.dep, striscia.right.ident));
     var aDestra = attivaSx && attivaDx ? !destraInPartenza : (attivaSx || !attivaDx);
+    return { testata: aDestra ? 'L' : 'R', inUso: attivaSx || attivaDx };
+  }
+
+  // Una scelta a mano che coincide con la pista in uso non e' piu' una scelta: si toglie. Succede anche senza
+  // clic, quando la pista in uso cambia e raggiunge la freccia girata a mano.
+  function riconcilia() {
+    (vista.piste || []).forEach(function (striscia, i) {
+      if (manuale[i] === derivata(striscia).testata) manuale[i] = undefined;
+    });
+  }
+
+  // Verde: la direzione della pista in uso. Giallo: girata a mano dall'altra parte. Grigio: nessuna in uso.
+  function striscia_(i, striscia) {
+    var d = derivata(striscia);
+    var scelta = manuale[i];
+    var aDestra = (scelta || d.testata) === 'L';
     var freccia = $('[data-awos-arrow="' + i + '"]');
     if (freccia) {
       freccia.style.transform = aDestra ? 'scaleX(1)' : 'scaleX(-1)';
       var poly = freccia.querySelector('polygon');
-      if (poly) poly.setAttribute('fill', (attivaSx || attivaDx) ? (scelta ? '#a08000' : '#2a8a3a') : '#8a8a8a');
+      if (poly) poly.setAttribute('fill', scelta ? '#a08000' : d.inUso ? '#2a8a3a' : '#8a8a8a');
     }
 
     rvr(i);
@@ -413,11 +430,13 @@
         var p = $('[data-awos-pan="' + t.getAttribute('data-awos-chiudi') + '"]');
         if (p) p.hidden = true;
       } else {
-        // derivata → sinistra → destra → derivata. Tre stati e non due: su una striscia senza pista in uso
-        // un'inversione non aveva niente da invertire, e il tasto non faceva niente.
-        var i = t.getAttribute('data-awos-inverti');
-        manuale[i] = manuale[i] === 'L' ? 'R' : manuale[i] === 'R' ? undefined : 'L';
-        if (vista) { striscia_(parseInt(i, 10), vista.piste[i]); testo($('[data-awos="attiva"]'), rigaAttiva()); }
+        // Ogni clic ruota la freccia: girata a mano torna alla derivata, altrimenti va dall'altra parte.
+        // Prima della prima lettura non si sa che cosa e' in uso, e non c'e' niente da invertire.
+        if (!vista) return;
+        var i = parseInt(t.getAttribute('data-awos-inverti'), 10);
+        manuale[i] = manuale[i] ? undefined : derivata(vista.piste[i]).testata === 'L' ? 'R' : 'L';
+        striscia_(i, vista.piste[i]);
+        testo($('[data-awos="attiva"]'), rigaAttiva());
       }
     });
   }

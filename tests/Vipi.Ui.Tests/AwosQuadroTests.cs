@@ -44,6 +44,20 @@ public class AwosQuadroTests
         Assert.DoesNotContain(righe, r => r.Contains("minmax(min-content"));
     }
 
+    /// <summary>
+    /// S141 (committente, 22 dicembre 2026): ogni clic ruota la freccia, verde se è la direzione della pista in
+    /// uso e gialla se è l'altra. Prima il giro era a tre stati e un clic cambiava solo il colore.
+    /// </summary>
+    [Fact]
+    public void Ogni_clic_ruota_la_freccia_e_la_scelta_uguale_alla_pista_in_uso_si_dimentica()
+    {
+        var modulo = Leggi("wwwroot/vipi-awos.js");
+
+        Assert.Contains("manuale[i] = manuale[i] ? undefined : derivata(vista.piste[i]).testata === 'L' ? 'R' : 'L';", modulo);
+        Assert.Contains("if (manuale[i] === derivata(striscia).testata) manuale[i] = undefined;", modulo);
+        Assert.Contains("scelta ? '#a08000' : d.inUso ? '#2a8a3a' : '#8a8a8a'", modulo);
+    }
+
     private static string Leggi(string relativo) =>
         File.ReadAllText(Path.Combine(Radice(), relativo.Replace('/', Path.DirectorySeparatorChar)));
 

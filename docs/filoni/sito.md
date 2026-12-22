@@ -3150,6 +3150,18 @@
   - **Da quando**: non accertato. Il registro non ha modifiche di gerarchia dopo il 10 ottobre; restano gli accordi o le
     forme dei settori lette da IVAO.
   - Codice comune `Vipi.Application` (`ConsistencyReportService`). Niente migrazione, niente `deploy/`. Test: Application +2.
+- 🟢 **S141** (22-dic, committente in chat: sull'AWOS «quando si clicca sulla freccia questa ruota, se corrisponde alla pista
+  in uso è verde, altrimenti è giallo. Ora servono tre click»). Ramo `fix/awos-freccia`, da `main` @ `0ee33b31`.
+  - Il clic girava fra tre stati (automatica, testata sinistra, testata destra): uno dei tre cambiava il colore e non la
+    direzione. Ora sono due, e ogni clic ruota la freccia.
+  - Verde è la direzione della pista in uso, giallo l'altra. Girata a mano e poi raggiunta dalla pista in uso, la freccia
+    torna automatica da sola e «manual» sparisce dalla riga.
+  - Arrivi e partenze su testate opposte: il verde segue le partenze, come prima. Nessuna pista in uso sulla striscia:
+    grigia, un clic la gira in giallo, il secondo la riporta grigia.
+  - Solo `Vipi.Ui` (`vipi-awos.js`): niente migrazione, niente `deploy/`, niente codice comune. Test: Ui +1, un presidio
+    sul sorgente (il JavaScript qui non lo esegue nessun test).
+  - Provato su DB nuovo, LIRF col METAR vero (07 in uso, 16R/34L no): quattro clic per striscia e una rilettura uguale;
+    25 in uso, testate opposte e cambio di pista cambiando la risposta dell'API nella pagina. Non visti: ATIS vero, telefono.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo
