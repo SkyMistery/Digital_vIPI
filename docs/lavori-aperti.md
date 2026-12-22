@@ -51,7 +51,10 @@ MINOR **senza migrazioni**, sopra la **1.79.0** (`c3853f9`) che gira. Il committ
 - **S142** (`fix/statistiche-richiudibili` @ `190743f1`, CI run 51156402971, contiene S141): nelle statistiche ATC ogni
   sezione si chiude e si riapre dal titolo e il browser lo ricorda (`StatsSezione`). ⚠️ Tocca lo script comune
   `vipi-ui.js`: dopo una navigazione enhanced ogni `<details data-persist>` riprende lo stato ricordato.
-- Fusi insieme, nessun conflitto. Solo `Vipi.Ui`, nessun codice comune.
+- **S143** (`fix/etichette-titolo` @ `d7c7c551`, CI run 51165795102): le etichette accanto ai titoli richiudibili vanno a
+  capo. Regressione di S142 trovata dal Master provando il primo publish (`c90ecbee`, mai impacchettato): con l'avviso del
+  consolidamento la pagina di divisione a 375 px era larga 546.
+- S141 e S142 fusi insieme, S143 dopo; nessun conflitto. Solo `Vipi.Ui`, nessun codice comune.
 
 ### ✅ A173 — 1.79.0 ONLINE: le SID della vista rapida si filtrano (S139), via gli avvisi falsi sui ripieghi (S140) (22 dicembre 2026)
 
