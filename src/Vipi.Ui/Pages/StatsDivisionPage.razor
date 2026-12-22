@@ -114,16 +114,16 @@
            confermato nella veste del 30 settembre 2026). *@
         @if (Authz.IsDivisionStaff)
         {
-            <section class="sx-card sx-block">
-                <div class="sx-head">
-                    <h2 class="sx-h">@L["Stats_Airports"]</h2>
+            <StatsSezione Chiave="div-aeroporti" Classe="sx-block" Titolo="@L["Stats_Airports"].Value">
+                <DopoTitolo>
                     @if (_aeroporti is not null && _aeroporti.DaysCovered > 0 && _aeroporti.DaysCovered < _aeroporti.DaysAsked)
                     {
                         @* ⚠️ Un periodo non ancora recuperato NON è «zero traffico»: senza questo avviso i numeri
                            bassi dei primi giorni sembrerebbero un dato, e sono un lavoro a metà. *@
-                        <span class="sx-tag gold">@L["Stats_AirportsPartial", _aeroporti.DaysCovered, _aeroporti.DaysAsked]</span>
+                        <text>@(" ")<span class="sx-tag gold">@L["Stats_AirportsPartial", _aeroporti.DaysCovered, _aeroporti.DaysAsked]</span></text>
                     }
-                </div>
+                </DopoTitolo>
+                <ChildContent>
                 <p class="muted">@L["Stats_AirportsHint"]</p>
 
                 <StatsChipBar Voci="_gruppi" Titolo="@L["Stats_AirportsGroup"].Value" />
@@ -197,19 +197,15 @@
                         <p class="muted">@L["Stats_AirportsMeasure"]</p>
                     </div>
                 }
-            </section>
+                </ChildContent>
+            </StatsSezione>
         }
 
         <div class="sx-row">
-            <section class="sx-card">
-                <div class="sx-head">
-                    <h2 class="sx-h">@L["Stats_MonthChart"]</h2>
-                    <span class="muted">@L["Stats_MonthHover"]</span>
-                </div>
+            <StatsSezione Chiave="div-mesi" Titolo="@L["Stats_MonthChart"].Value" Nota="@L["Stats_MonthHover"].Value">
                 <StatsBars Barre="_barreMesi" Titolo="@L["Stats_MonthChart"].Value" />
-            </section>
-            <section class="sx-card">
-                <h2 class="sx-h">@L["Stats_PositionShareDivision"]</h2>
+            </StatsSezione>
+            <StatsSezione Chiave="div-tipi" Titolo="@L["Stats_PositionShareDivision"].Value">
                 @* Una barra sola al posto della ciambella, sul tempo di TUTTE le postazioni. *@
                 <div class="sx-split" role="img" aria-label="@L["Stats_PositionShareDivision"]">
                     @foreach (var f in _fette)
@@ -229,11 +225,10 @@
                         </li>
                     }
                 </ul>
-            </section>
+            </StatsSezione>
         </div>
 
-        <section class="sx-card sx-block">
-            <h2 class="sx-h">@L["Stats_Coverage"]</h2>
+        <StatsSezione Chiave="div-copertura" Classe="sx-block" Titolo="@L["Stats_Coverage"].Value">
             <p class="muted">@L["Stats_CoverageHint"]</p>
             <CoverageHeatmap Celle="_griglia" Copertura="true" Titolo="@L["Stats_Coverage"].Value" />
             <div class="cov-legend">
@@ -242,14 +237,13 @@
                 <i class="cov-q0"></i><i class="cov-q1"></i><i class="cov-q2"></i><i class="cov-q3"></i><i class="cov-q4"></i>
                 <span>@L["Stats_CovFull"]</span>
             </div>
-        </section>
+        </StatsSezione>
 
-        <section class="sx-card sx-block">
-            <div class="sx-head">
-                <h2 class="sx-h">
-                    @L[TitoloClassifica]
-                    @if (!_filtro.IsEmpty) { <text>@(" ")<span class="sx-tag">@NomeDelFiltro</span></text> }
-                </h2>
+        <StatsSezione Chiave="div-classifica" Classe="sx-block" Titolo="@L[TitoloClassifica].Value">
+            <DopoTitolo>
+                @if (!_filtro.IsEmpty) { <text>@(" ")<span class="sx-tag">@NomeDelFiltro</span></text> }
+            </DopoTitolo>
+            <ChildContent>
                 @* ⚠️ Solo allo staff, perché solo lo staff può APRIRE quel che questo campo trova: mostrarlo a
                    tutti vorrebbe dire offrire una porta che si chiude in faccia. Non è comunque una guardia — la
                    guardia sta nella pagina di destinazione, insieme alla riga di audit — è il modo di arrivarci
@@ -273,7 +267,6 @@
                         </button>
                     </div>
                 }
-            </div>
             @if (Authz.IsDivisionStaff)
             {
                 <p class="muted">
@@ -348,17 +341,17 @@
                     @L["Stats_NamesHint"]
                 </p>
             </div>
-        </section>
+            </ChildContent>
+        </StatsSezione>
 
         @* La classifica del mese (committente, 22 dicembre 2026): mese di calendario UTC, scelto qui e non dal periodo in
            alto; tipo, postazione e ordine sono invece quelli della pagina. L'àncora riporta qui chi cambia mese. *@
-        <section class="sx-card sx-block sx-mese" id="mese">
-            <div class="sx-head">
-                <h2 class="sx-h">
-                    @L["Stats_MonthRanking", NomeMese(_mese)]
-                    @if (!_filtro.IsEmpty) { <text>@(" ")<span class="sx-tag">@NomeDelFiltro</span></text> }
-                    @if (_meseCorrente) { <text>@(" ")<span class="sx-tag gold">@L["Stats_MonthOpen"]</span></text> }
-                </h2>
+        <StatsSezione Chiave="div-mese" Id="mese" Classe="sx-block sx-mese" Titolo="@L["Stats_MonthRanking", NomeMese(_mese)].Value">
+            <DopoTitolo>
+                @if (!_filtro.IsEmpty) { <text>@(" ")<span class="sx-tag">@NomeDelFiltro</span></text> }
+                @if (_meseCorrente) { <text>@(" ")<span class="sx-tag gold">@L["Stats_MonthOpen"]</span></text> }
+            </DopoTitolo>
+            <ChildContent>
                 <nav class="sx-mesi" aria-label="@L["Stats_MonthNav"]">
                     @if (_mesePrimaEsiste)
                     {
@@ -369,7 +362,6 @@
                         <a class="btn ghost" href="@IndirizzoMese(_mese.AddMonths(1))">@NomeMese(_mese.AddMonths(1)) ›</a>
                     }
                 </nav>
-            </div>
             @if (_delMese.Count == 0)
             {
                 <p class="muted">@L["Stats_MonthEmpty"]</p>
@@ -407,10 +399,10 @@
                     <p class="muted">@L["Stats_MonthHint"]</p>
                 </div>
             }
-        </section>
+            </ChildContent>
+        </StatsSezione>
 
-        <section class="sx-card sx-block">
-            <h2 class="sx-h">@L["Stats_ByPosition"]</h2>
+        <StatsSezione Chiave="div-postazioni" Classe="sx-block" Titolo="@L["Stats_ByPosition"].Value">
             <ul class="sx-list sx-cols">
                 @foreach (var r in _tuttePostazioniVisibili ? _perPostazione : _perPostazione.Take(10))
                 {
@@ -440,12 +432,12 @@
                     </button>
                 </div>
             }
-        </section>
+        </StatsSezione>
     }
 
     @if (Authz.IsDivisionStaff)
     {
-        <h2 class="sx-sub sx-tools-h">@L["Stats_StaffTools"]</h2>
+        <StatsSezione Chiave="div-strumenti" Carta="false" Classe="sx-tools-h" ClasseTitolo="sx-sub" Titolo="@L["Stats_StaffTools"].Value">
         <div class="sx-tools">
             @* L'ingresso all'archivio grezzo: senza un link da qualche parte, la pagina esisterebbe solo per
                chi ne conosce l'indirizzo. Sta accanto agli altri strumenti di staff, non nel menu pubblico. *@
@@ -477,6 +469,7 @@
                 </span>
             </div>
         </div>
+        </StatsSezione>
     }
 
     <p class="muted" style="margin-top:22px">@L["Stats_Disclaimer"]</p>

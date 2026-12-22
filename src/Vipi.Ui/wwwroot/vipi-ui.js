@@ -232,13 +232,19 @@ window.vipiScorrimento = function () {
     // dell'utente (vedi wirePrint).
     var suppressPersist = false;
 
-    function wireCollapse() {
+    // `riallinea` = si arriva da una navigazione (vipiWireUi). La navigazione enhanced tiene il nodo e gli rimette
+    // l'`open` del server: cambiando periodo nelle statistiche le sezioni chiuse si riaprivano, e il `toggle` che ne
+    // segue salvava «aperta» sopra la scelta di chi legge (S142, 22 dicembre 2026, visto a schermo). Si rimette lo
+    // stato ricordato PRIMA che quel `toggle` arrivi: così salva quello giusto. Non lo fa `vipiWireCollapse`, che la
+    // vista live chiama a ogni tick: fra un clic e il suo `toggle` annullerebbe il clic.
+    function wireCollapse(riallinea) {
         // <details data-persist="key">: ricorda aperto/chiuso in localStorage tra le navigazioni.
         document.querySelectorAll('details[data-persist]').forEach(function (d) {
             // T-070 (revisione del 13 settembre 2026): il segno in PROPRIETÀ, non in `data-persist-wired` — la
             // navigazione enhanced cancella l'attributo e tiene il nodo, e ogni navigazione aggiungeva un altro
             // ascoltatore `toggle` allo stesso <details>.
-            if (d._persistWired) return;
+            var agganciato = d._persistWired;
+            if (agganciato && !riallinea) return;
             d._persistWired = true;
             var key = 'vipi-collapse:' + d.getAttribute('data-persist');
             // `data-chiuso-telefono` (vista live, 1 ottobre 2026): da telefono il riquadro PARTE chiuso, e quello che
@@ -248,9 +254,14 @@ window.vipiScorrimento = function () {
             var tel = d.hasAttribute('data-chiuso-telefono');
             if (tel) { var w = d.closest('.wrap'); tel = !!w && w.clientWidth > 0 && w.clientWidth <= 760; }
             if (tel) key += ':tel';
+            d._persistKey = key;                 // sul nodo: la navigazione può riusarlo per un'altra sezione
             var saved = null;
             try { saved = localStorage.getItem(key); } catch (e) { }
             if (saved === null && tel) saved = '0';
+            if (agganciato) {
+                if (saved !== null && !suppressPersist && d.open !== (saved === '1')) d.open = saved === '1';
+                return;
+            }
             // ⚠️ Chiudere qui fa partire un `toggle` (asincrono, dopo l'aggancio qui sotto): non è un gesto di chi
             // legge e non va salvato come tale. Il segno si mette solo se lo stato cambia davvero, o il primo
             // gesto vero verrebbe ingoiato.
@@ -258,7 +269,7 @@ window.vipiScorrimento = function () {
             d.addEventListener('toggle', function () {
                 if (d._persistAuto) { d._persistAuto = false; return; }
                 if (suppressPersist) return;
-                try { localStorage.setItem(key, d.open ? '1' : '0'); } catch (e) { }
+                try { localStorage.setItem(d._persistKey, d.open ? '1' : '0'); } catch (e) { }
             });
         });
     }
@@ -892,7 +903,7 @@ window.vipiScorrimento = function () {
     // ricostruiscono i <details> a ogni tick: senza questo, dopo il primo aggiornamento il collasso non
     // verrebbe più ricordato. Idempotente (wireCollapse salta quelli già agganciati); non si chiama
     // vipiWireUi perché wireHashLanding riscorrerebbe la pagina a ogni render.
-    window.vipiWireCollapse = wireCollapse;
+    window.vipiWireCollapse = function () { wireCollapse(false); };
 
     var tabWired = false;
     function wireTabInCasella() {
@@ -975,7 +986,7 @@ window.vipiScorrimento = function () {
     window.vipiWireUi = function () {
         wireExpand();
         wireAnchors();
-        wireCollapse();
+        wireCollapse(true);
         wireBlockMenu();
         wireTocDrop();
         wireRigheArea();

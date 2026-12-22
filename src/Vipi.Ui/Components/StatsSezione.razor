@@ -1,0 +1,49 @@
+@* Una sezione delle statistiche ATC che si apre e si chiude (committente, 22 dicembre 2026). <details> nativo, come
+   CollapsibleBlock: funziona anche sulle pagine statiche, e `data-persist` ricorda la scelta di chi legge fra una
+   visita e l'altra. Nasce aperta: chi non tocca niente vede la pagina di prima.
+
+   ⚠️ Nella testata niente comandi: dentro un <summary> un clic apre e chiude, e in un campo lo spazio farebbe lo
+   stesso. Ricerche e collegamenti stanno nel corpo.
+   ⚠️ L'aggancio lo chiede il componente e non la pagina: quella della divisione è interattiva, e i suoi <details>
+   nascono dopo che lo script ha già guardato la pagina. Sulle pagine statiche OnAfterRender non gira, e basta
+   `vipiWireUi`. *@
+@inject IJSRuntime JS
+
+<details class="sx-fold @(Carta ? "sx-card" : "sx-nuda") @Classe" id="@Id" open data-persist="stats-@Chiave">
+    <summary class="sx-fold-h">
+        <span class="cb-chev" aria-hidden="true">▸</span>
+        <div class="sx-head">
+            <h2 class="@ClasseTitolo">@Titolo@DopoTitolo</h2>
+            @if (Nota is not null) { <span class="muted">@Nota</span> }
+        </div>
+    </summary>
+    <div class="sx-corpo">@ChildContent</div>
+</details>
+
+@code {
+    /// <summary>Il nome con cui si ricorda aperta o chiusa: uno per sezione e per pagina.</summary>
+    [Parameter, EditorRequired] public string Chiave { get; set; } = default!;
+    [Parameter, EditorRequired] public string Titolo { get; set; } = default!;
+
+    /// <summary>Le etichette accanto al titolo (filtro, mese in corso).</summary>
+    [Parameter] public RenderFragment? DopoTitolo { get; set; }
+
+    /// <summary>La riga di spiegazione a destra del titolo; resta in vista anche a sezione chiusa.</summary>
+    [Parameter] public string? Nota { get; set; }
+
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Classe { get; set; }
+
+    /// <summary>Falso = senza riquadro attorno: il contenuto ne ha già di suoi, o è una tabella a tutta pagina.</summary>
+    [Parameter] public bool Carta { get; set; } = true;
+    [Parameter] public string ClasseTitolo { get; set; } = "sx-h";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { await JS.InvokeVoidAsync("vipiWireCollapse"); }
+        catch (JSDisconnectedException) { /* circuito chiuso */ }
+        catch (OperationCanceledException) { /* circuito che si sta chiudendo */ }
+    }
+}
