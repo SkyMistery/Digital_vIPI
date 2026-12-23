@@ -43,6 +43,14 @@ ricaricava. Diagnostica di produzione del 23-set, 09:16 e 09:18: `ObjectDisposed
 
 ## Dove siamo — 22 settembre 2026 (mattina)
 
+### 🔧 A175 — Fuori pacchetto: il test della lettura lineare reso stabile (S144) (23 dicembre 2026)
+
+Solo `tests/` e `docs/filoni/sito.md`: il sito spedito non cambia, nessun pacchetto. Assegnato dal committente al Sito,
+fuso su sua richiesta («Fondi S144»), `fix/test-tempo-lineare` @ `a0f2e91a` (CI run 51310628975).
+- `ImportGrigliaTests.Righe_e_celle_senza_chiusura_si_leggono_in_tempo_lineare` era caduto il 22 dicembre nella suite della
+  1.79.0 (§A173): 5 s d'orologio che contavano anche l'attesa sotto carico. Ora confronta la CPU del filo su due lavori
+  della stessa taglia. La guardia di T-023 resta: con la lettura quadratica il rapporto è 14–16, soglia 4.
+
 ### ✅ A174 — 1.80.0 ONLINE: la freccia del vAWOS (S141), le statistiche ATC a sezioni richiudibili (S142, S143) (22 dicembre 2026)
 
 ✅ Online dal 22 dicembre 2026: il committente dice «online 1.80.0». Da fuori, da anonimo (21:51Z): `/` 302, Ricerca e API
