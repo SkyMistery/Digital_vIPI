@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Linq;
 using Vipi.Application.Import;
 using Xunit;
@@ -193,19 +194,75 @@ public class ImportGrigliaTests
     /// <c>&lt;/td&gt;</c>, e la lettura con regex pigre scorreva fino in fondo al testo per ogni <c>&lt;tr</c>:
     /// costo quadratico, pochi MB bloccavano il circuito. La lettura ora è lineare, e le righe senza chiusura si
     /// leggono come le leggerebbe un browser.
+    ///
+    /// <para>⚠️ Si misura la CPU di QUESTO filo, non l'orologio (S144, 23 dicembre 2026). Il limite di 5 s su un
+    /// <c>Task.Run</c> contava anche l'attesa: col pool dei thread pieno o la CPU contesa la suite intera lo faceva cadere
+    /// con la lettura giusta (60 ms da sola). Il confronto è fra due lavori della stessa taglia, sedici tabelle corte e
+    /// una lunga sedici volte tanto: lineare ≈ 1, quadratico ≈ 16.</para>
     /// </summary>
     [Fact]
-    public async Task Righe_e_celle_senza_chiusura_si_leggono_in_tempo_lineare()
+    public void Righe_e_celle_senza_chiusura_si_leggono_in_tempo_lineare()
+    {
+        var g = TabellaHtml.Leggi(SenzaChiusure(4_000));
+        Assert.Equal(4_000, g.Righe.Count);
+        Assert.Equal(new[] { "LIRF", "16L" }, g.Riga(0));
+        Assert.Equal(new[] { "LIRF", "16L" }, g.Riga(3_999));
+
+        var costo = CostoDellaLunga(TabellaHtml.Leggi);
+        Assert.True(costo < 4, $"la tabella lunga costa {costo:F1} volte le sedici corte: la lettura non è più lineare");
+    }
+
+    private static string SenzaChiusure(int righe)
     {
         var html = new System.Text.StringBuilder("<table>");
-        for (var i = 0; i < 30_000; i++) html.Append("<tr><td>LIRF<td>16L");
-        html.Append("</table>");
+        for (var i = 0; i < righe; i++) html.Append("<tr><td>LIRF<td>16L");
+        return html.Append("</table>").ToString();
+    }
 
-        var lettura = Task.Run(() => TabellaHtml.Leggi(html.ToString()));
-        var g = await lettura.WaitAsync(TimeSpan.FromSeconds(5));
+    /// <summary>
+    /// Quante volte costa una tabella da 4 000 righe rispetto a sedici da 250. Il minimo di tre giri: una raccolta della
+    /// memoria o una compilazione possono cadere dentro un giro, non abbassarne il costo.
+    /// </summary>
+    internal static double CostoDellaLunga(Func<string, Griglia> leggi)
+    {
+        string corta = SenzaChiusure(250), lunga = SenzaChiusure(4_000);
+        double corte = double.MaxValue, una = double.MaxValue;
+        for (var giro = 0; giro < 3; giro++)
+        {
+            corte = Math.Min(corte, CpuDelFilo.Di(() => { for (var k = 0; k < 16; k++) leggi(corta); }));
+            una = Math.Min(una, CpuDelFilo.Di(() => leggi(lunga)));
+        }
+        return una / corte;
+    }
 
-        Assert.Equal(new[] { "LIRF", "16L" }, g.Riga(0));
-        Assert.Equal(new[] { "LIRF", "16L" }, g.Riga(29_999));
+    /// <summary>
+    /// Il lavoro fatto dal filo corrente, in un'unità qualunque (cicli su Windows, nanosecondi altrove): serve solo per
+    /// i confronti. .NET non lo offre per filo, quindi si chiede al sistema.
+    /// </summary>
+    private static class CpuDelFilo
+    {
+        public static double Di(Action lavoro)
+        {
+            var prima = Adesso();
+            lavoro();
+            return Adesso() - prima;
+        }
+
+        private static double Adesso()
+        {
+            if (OperatingSystem.IsWindows())
+                return QueryThreadCycleTime(GetCurrentThread(), out var cicli) ? cicli : throw new InvalidOperationException("QueryThreadCycleTime");
+            // CLOCK_THREAD_CPUTIME_ID: 3 su Linux, 16 su macOS.
+            return clock_gettime(OperatingSystem.IsMacOS() ? 16 : 3, out var t) == 0
+                ? t.Secondi * 1e9 + t.Nano : throw new InvalidOperationException("clock_gettime");
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Tempo { public nint Secondi; public nint Nano; }
+
+        [DllImport("kernel32")] private static extern nint GetCurrentThread();
+        [DllImport("kernel32")] private static extern bool QueryThreadCycleTime(nint filo, out ulong cicli);
+        [DllImport("libc")] private static extern int clock_gettime(int orologio, out Tempo t);
     }
 
     [Fact]
