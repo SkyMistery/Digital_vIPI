@@ -3184,6 +3184,17 @@
     (`scrollWidth`), coi dati che fanno comparire gli avvisi.
   - Solo `vipi-theme.css` e un test (Ui +1, presidio sul foglio). Niente migrazione, `deploy/`, codice comune.
   - Provato a 375 px con «Tutto», italiano e inglese, filtro `LIZZ_AEW_CTR · CTR`, dettaglio del turno: 375. E a 1280 px.
+- 🟢 **S144** (23-dic, assegnato dal committente tramite il Master): `ImportGrigliaTests.Righe_e_celle_senza_chiusura_si_
+  leggono_in_tempo_lineare` reso stabile. Caduto una volta il 22-dic nella suite intera (net8), `TimeoutException` dopo 5 s.
+  - **Causa, riprodotta in due modi**: il limite di 5 s stava attorno a un `Task.Run` e contava anche l'attesa. Col pool dei
+    thread pieno la lettura non parte mai; con quattro fili a vuoto per core parte subito e su net8 dura oltre 5 s (60 ms da
+    sola). Stessa eccezione in tutti e due i casi: quale dei due sia stato il 22 non si può dire.
+  - **Cura**: si misura la CPU del solo filo del test (`QueryThreadCycleTime` / `clock_gettime`) e si confrontano due lavori
+    della stessa taglia, sedici tabelle da 250 righe e una da 4 000. Confrontarli con l'orologio non bastava: su net8, a CPU
+    contesa, 4 rossi falsi su 4.
+  - **Provato**: 433 confronti fra calma, pool pieno e CPU contesa, rapporto massimo 2,1 e nessun rosso (soglia 4). Con la
+    lettura quadratica di prima della T-023 il rapporto è 14–16: la guardia resta, e il rosso arriva in ~20 s.
+  - Solo test, conteggi invariati: non va in un pacchetto.
 - ▶ Alla ripresa: `git merge main` (il ramo resta indietro dopo ogni fusione dell'integratore). Guardare `da-fare.md` e i lotti di S9.
   Al 18-ott: tutto fuso e online fino a **S113** (1.67.0); **S114** pronto su `sito/lavori` ma **in attesa** — il
   committente: «aspettiamo, fondiamo quando ci sarà altra roba»: si lavora sopra lo stesso ramo, e col prossimo
